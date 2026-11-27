@@ -1,0 +1,884 @@
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\emergencystretch=2em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\title[Bi-Symmetric Spatial 5-Body Central Configurations]{%
+Bi-Symmetric ($C_{2v}$) Spatial 5-Body Central Configurations:\\
+Exact Dziobek Reduction, Automatic Realizability, Analytical Degree Theory,\\
+Dual Pitchfork Thresholds, and Certified Complete Verification}
+
+\author{Ivan Besevic}
+\address{ESIEE-IT, France}
+\email{ivan.besevic@edu.esiee-it.fr}
+\date{November 27, 2026}
+
+\begin{document}
+
+\begin{abstract}
+We study Smale's 6th Problem in three dimensions for the complete two-parameter mass
+family of bi-symmetric ($C_{2v}$) spatial five-body central configurations with arbitrary
+positive masses $(m_1, m_1, m_2, m_2, m_5) \in \R_{>0}^5$.
+First, we establish an exact two-variable Dziobek reduction mapping every strictly
+three-dimensional $C_{2v}$ central configuration bijectively to a solution $(u,v)$ of
+two algebraic equations $(F_1(u,v), F_2(u,v)) = (0,0)$ inside a bounded open domain
+$\mathcal{D}_{m_1,m_2,m_5} = \mathcal{D}^+ \cup \mathcal{D}^- \subset (0,1) \times (-1,1)$,
+and we prove \emph{automatic strict 3D Euclidean realizability}: every real zero of
+$(F_1, F_2)$ in $\mathcal{D}^+ \cup \mathcal{D}^-$ automatically satisfies $4c^2 > a^2$
+and $4d^2 > b^2$ (strictly positive squared heights $z_1^2, z_2^2 > 0$).
+Second, we prove \emph{global universal real compactness} across the entire positive mass
+octant with zero exceptional mass loci via explicit quantitative boundary collars, and we
+establish the Brouwer degrees $\deg(F,\mathcal{D}^+,0) = +1$ and
+$\deg(F,\mathcal{D}^-,0) = -1$ \emph{purely analytically} via explicit straight-line
+boundary homotopies (with zero dependence on numerical root enumeration).
+Consequently, every positive mass triple admits at least two strictly spatial $C_{2v}$
+central configurations---at least one convex-interior $(4,1)$ configuration and at least
+one pyramidal/bipyramidal $(3,2)$ configuration---and every regular mass triple has an
+even count.
+Third, we give a complete case-by-case algebraic elimination of all $31$ non-empty finite
+complex collision subsets in $\C^7$ for all positive masses (including the Hampton--Jensen
+exceptional hypersurfaces $m_1^2 = 2 m_2 m_5$ and $2 m_2 = 2 m_1 + m_5$ and all
+nonlinear valuation subcases), together with algebraic elimination of all non-homogeneous
+infinity rays, the degenerate homogeneous line $m_1 u + m_2 v = 0$, and the real
+cube-root branch of homogeneous infinity rays via an exact $\Z[\mu]$ resultant.
+Fourth, along $m_1 = m_2 = 1$, we derive the closed-form square-pyramid pitchfork
+threshold
+\[
+  m_p^* \;=\; \frac{4 u_*^2}{3 - (\sqrt{2}+1) e_*^2} \;\approx\; 1.677188796521,
+  \qquad u_*^2 = \frac{9 - 4\sqrt{2}}{7}, \quad
+  e_*^2 = \left(\frac{9 + 4\sqrt{2}}{32}\right)^{1/3},
+\]
+with exact $\Q$-irreducible degree-6 minimal polynomial
+$P(m) = 27854687 m^6 - 303125760 m^5 + 1280885760 m^4 - 2621960192 m^3 + 2640052224 m^2
+- 1189085184 m + 205520896$, complementing the regular-tetrahedron threshold
+$m_c = 81/(512 - 84\sqrt{6}) \approx 0.264495961066$.
+Fifth, using a certified complete 2D outward-rounded interval branch-and-bound and
+Krawczyk certifier coupled with our proved boundary collars (independently cross-checked
+by \texttt{pandsysroots v0.34.0} and 220-digit Cartesian verification to $< 6\times 10^{-217}$),
+we certify \emph{exact complete counts} across $10$ benchmark mass vectors covering all
+three count regimes ($2$, $4$, and $6$) and all Hampton--Jensen exceptional curves
+intersecting $C_{2v}$.
+Finally, we provide a Lean~\texttt{v4.36.0} (\texttt{Mathlib4}) formalization---zero
+\texttt{sorry}, zero \texttt{native\_decide}, standard axioms
+\texttt{[propext, Classical.choice, Quot.sound]}---certifying the Dziobek-to-Newton
+reconstruction, automatic strict 3D realizability, global compactness of the real zero
+loci, boundary non-vanishing and model-map uniqueness for both straight-line homotopies,
+all symmetry classes of the $31$ finite complex collision subsets, both pitchfork
+thresholds and $P(m_p^*) = 0$, six labeled $C_{2v}$ configurations ($4$ unlabeled $O(3)$
+shapes) at $(5,5,5,5,1)$, and six genuinely pairwise non-isometric spatial configurations
+(even modulo $O(3)$ and all mass-preserving permutations) at $(20,20,19,19,1)$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Smale's 6th Problem~\cite{Smale1998} asks whether the number of relative equilibria
+(equivalently, similarity classes of central configurations) in the Newtonian $N$-body
+problem is finite for every choice of positive masses $(m_1, \dots, m_N) \in \R_{>0}^N$.
+In the plane, finiteness is established unconditionally for $N = 4$~\cite{HamptonMoeckel2006},
+while for planar $N = 5$ the landmark theorem of Albouy and Kaloshin~\cite{AlbouyKaloshin2012}
+proved finiteness for all positive masses outside an explicit codimension-2 algebraic
+subvariety (with recent preprints~\cite{ChenTong2026,LiuLiu2026} announcing removal of
+the remaining planar codimension-2 exceptions).
+In three dimensions, the \emph{spatial} five-body problem remains open in full generality.
+Hampton and Jensen~\cite{HamptonJensen2011} proved finiteness of spatial 5-body central
+configurations for all positive masses \emph{except} possibly on an explicit algebraic
+hypersurface of exceptional mass loci (including curves such as
+$m_1 m_2 = m_5 (m_3 + m_4)$, $m_1 + m_2 + m_3 = m_4 + m_5$, and $m_1 = m_2 = m_3$).
+Complete classifications of spatial 5-body central configurations have been obtained at
+equal masses $(1,1,1,1,1)$---which possess $4$ unlabeled spatial polyhedral shapes
+(regular tetrahedron with center, square pyramid, triangular bipyramid, and triangular
+pyramid), corresponding to $50$ labeled $O(3)$ classes and $100$ labeled $SO(3)$
+classes~\cite{LeeSantoprete2009,MoczuradZgliczynski2020}---and at isolated exceptional
+mass points such as $(2,1,1,1,1)$ and $(2,2,2,1,1)$~\cite{MoczuradZgliczynski2026}.
+
+In this paper, we analyze the entire two-parameter mass family of
+\emph{bi-symmetric ($C_{2v}$) spatial five-body central configurations}:
+\begin{equation}\label{eq:c2v-coords}
+  q_1 = (x, 0, z_1),\quad q_2 = (-x, 0, z_1),\quad
+  q_3 = (0, y, z_2),\quad q_4 = (0, -y, z_2),\quad
+  q_5 = (0, 0, 0),
+\end{equation}
+with arbitrary positive masses $(m_1, m_1, m_2, m_2, m_5) \in \R_{>0}^5$ on
+$(q_1, q_2, q_3, q_4, q_5)$, and $x > 0$, $y > 0$, $(z_1, z_2) \neq (0,0)$.
+This family contains the regular tetrahedron with center, the square pyramid, and the
+triangular bipyramid, and is sliced directly by several codimension-1 Hampton--Jensen
+exceptional hypersurfaces, including $m_1^2 = 2 m_2 m_5$, $2 m_2 = 2 m_1 + m_5$, and
+$m_5 = 2 m_1$.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+Let $(m_1, m_1, m_2, m_2, m_5) \in \R_{>0}^5$ be arbitrary positive masses, and let
+$M = 2m_1 + 2m_2 + m_5$. Normalize scale so that the central-configuration multiplier
+equals $\lambda = M$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textbf{Exact Dziobek reduction and automatic 3D realizability.}
+        Every strictly spatial $C_{2v}$ central configuration (up to $z \mapsto -z$
+        reflection) corresponds bijectively to a solution
+        $(u,v) \in \mathcal{D}^+ \cup \mathcal{D}^- \subset (0,1) \times (-1,1)$ of
+        \begin{equation}\label{eq:dziobek-2var}
+        \begin{aligned}
+          F_1(u,v) &:= m_1 u (4 c^2 - a^2) + 2 m_2 v (c^2 + d^2 - e^2) = 0,\\
+          F_2(u,v) &:= m_2 v (4 d^2 - b^2) + 2 m_1 u (c^2 + d^2 - e^2) = 0,
+        \end{aligned}
+        \end{equation}
+        where $a^2 = \phi(1 - u^2)$, $b^2 = \phi(1 - v^2)$, $e^2 = \phi(1 - uv)$,
+        $c^2 = \phi\bigl(1 + \frac{2m_1 u^2 + 2m_2 uv}{m_5}\bigr)$,
+        $d^2 = \phi\bigl(1 + \frac{2m_1 uv + 2m_2 v^2}{m_5}\bigr)$, and
+        $\phi(t) := t^{-2/3}$.
+        Conversely, \emph{every} zero $(u,v) \in \mathcal{D}^+ \cup \mathcal{D}^-$
+        of~\eqref{eq:dziobek-2var} automatically satisfies $4c^2 > a^2$ and $4d^2 > b^2$,
+        and hence reconstructs an exact strictly spatial $C_{2v}$ central configuration
+        with $z_1 \neq 0$, $z_2 \neq 0$.
+  \item \textbf{Global universal real compactness and purely analytical Brouwer degrees.}
+        For \emph{every} $(m_1, m_2, m_5) \in \R_{>0}^3$ (zero exceptional mass loci),
+        the real zero sets of $F = (F_1, F_2)$ in $\mathcal{D}^+$ and $\mathcal{D}^-$ are
+        compactly contained in explicit closed subsets
+        $K^\pm(m_1, m_2, m_5) \subset \mathcal{D}^\pm$.
+        By explicit straight-line boundary homotopies on $\partial \Omega^\pm$, the
+        Brouwer degrees satisfy $\deg(F, \mathcal{D}^+, 0) = +1$ and
+        $\deg(F, \mathcal{D}^-, 0) = -1$ without any numerical input.
+        Hence every positive mass triple admits at least $2$ strictly spatial $C_{2v}$
+        central configurations (at least one in $\mathcal{D}^+$ and at least one in
+        $\mathcal{D}^-$), and for every regular mass triple the labeled $C_{2v}$ count
+        is even and at least $2$.
+  \item \textbf{Complete elimination of all 31 finite complex collision subsets.}
+        For every $(m_1, m_2, m_5) \in \R_{>0}^3$, no Puiseux branch of the complexified
+        7-variable Dziobek polynomial system in $\C^7$ has finite limit $(u_0, v_0) \in \C^2$
+        with any non-empty subset $S \subseteq \{a,b,c,d,e\}$ tending to $\infty$,
+        including along the Hampton--Jensen exceptional curves $m_1^2 = 2 m_2 m_5$ and
+        $2 m_2 = 2 m_1 + m_5$. Moreover, all non-homogeneous infinity rays ($\alpha < 1$),
+        the degenerate homogeneous line $m_1 u + m_2 v = 0$, and the real cube-root
+        branch of homogeneous infinity rays are eliminated algebraically for all positive
+        masses.
+  \item \textbf{Exact dual pitchfork thresholds.}
+        Along $m_1 = m_2 = 1$, the regular tetrahedron with center in $\mathcal{D}^+$
+        and the square pyramid in $\mathcal{D}^-$ exist for all $m_5 > 0$ and undergo
+        exact pitchfork bifurcations at
+        \[
+          m_c = \frac{81}{512 - 84\sqrt{6}} = \frac{10368 + 1701\sqrt{6}}{54952}
+          \approx 0.264495961066,
+        \]
+        and the square-pyramid threshold
+        \[
+          m_p^* = \frac{4 u_*^2}{3 - (\sqrt{2}+1) e_*^2} \approx 1.677188796521,
+          \qquad u_*^2 = \frac{9 - 4\sqrt{2}}{7}, \quad
+          e_*^2 = \left(\frac{9 + 4\sqrt{2}}{32}\right)^{1/3},
+        \]
+        whose $\Q$-irreducible minimal polynomial is
+        \begin{multline*}
+          P(m) = 27854687 m^6 - 303125760 m^5 + 1280885760 m^4 \\
+                 - 2621960192 m^3 + 2640052224 m^2 - 1189085184 m + 205520896.
+        \end{multline*}
+  \item \textbf{Certified complete benchmark enumeration and Lean~4 formalization.}
+        An outward-rounded 2D interval branch-and-bound and Krawczyk certifier proves
+        exact complete counts across $10$ benchmark mass triples (including the
+        $m_5 = 1.67 \to 1.68$ transition bracketing $m_p^*$ and all Hampton--Jensen loci
+        intersecting $C_{2v}$), independently cross-checked by \texttt{pandsysroots v0.34.0}
+        and 220-digit Cartesian verification.
+        In Lean~\texttt{v4.36.0}, we formally certify---with zero \texttt{sorry}, zero
+        \texttt{native\_decide}, and standard axioms only---both six labeled $C_{2v}$
+        configurations ($4$ unlabeled $O(3)$ shapes) at $(5,5,5,5,1)$ and six genuinely
+        pairwise non-isometric spatial configurations (even modulo $O(3)$ and all
+        mass-preserving permutations) at $(20,20,19,19,1)$, together with all algebraic,
+        realizability, compactness, homotopy, and pitchfork theorems listed in
+        Table~\ref{tab:scope}.
+\end{enumerate}
+\end{theorem}
+
+\section{Exact Two-Variable Dziobek Reduction and Automatic Realizability}
+
+Let the five bodies sit at~\eqref{eq:c2v-coords} with mutual distances
+$a = r_{12} = 2x$, $b = r_{34} = 2y$, $c = r_{15} = r_{25} = \sqrt{x^2 + z_1^2}$,
+$d = r_{35} = r_{45} = \sqrt{y^2 + z_2^2}$, and
+$e = r_{13} = r_{14} = r_{23} = r_{24} = \sqrt{x^2 + y^2 + (z_1 - z_2)^2}$,
+satisfying $e^2 = c^2 + d^2 - 2 z_1 z_2$.
+With center of mass $q_{\mathrm{cm}} = (0, 0, z_{\mathrm{cm}})$,
+$z_{\mathrm{cm}} = (2 m_1 z_1 + 2 m_2 z_2)/M$, and multiplier $\lambda = M$, the 15
+Cartesian Newtonian central-configuration equations
+$\sum_{j \neq i} m_j (q_j - q_i)/r_{ij}^3 = -M (q_i - q_{\mathrm{cm}})$ reduce by
+$C_{2v}$ symmetry to five scalar equations:
+\begin{align}
+  \frac{2 m_1}{a^3} + \frac{2 m_2}{e^3} + \frac{m_5}{c^3} &= M, \label{eq:fx1}\\
+  \frac{2 m_1}{e^3} + \frac{2 m_2}{b^3} + \frac{m_5}{d^3} &= M, \label{eq:fy3}\\
+  \frac{2 m_1 z_1}{c^3} + \frac{2 m_2 z_2}{d^3} &= 2 m_1 z_1 + 2 m_2 z_2, \label{eq:fz5}\\
+  \frac{2 m_2 (z_2 - z_1)}{e^3} - \frac{m_5 z_1}{c^3} &= -(2 m_2 + m_5) z_1 + 2 m_2 z_2, \label{eq:fz1}\\
+  \frac{2 m_1 (z_1 - z_2)}{e^3} - \frac{m_5 z_2}{d^3} &= -(2 m_1 + m_5) z_2 + 2 m_1 z_1. \label{eq:fz3}
+\end{align}
+
+\begin{lemma}[Non-vanishing heights]\label{lem:no-zero-z}
+For any positive masses $(m_1, m_2, m_5) \in \R_{>0}^3$, no strictly spatial $C_{2v}$
+central configuration satisfies $z_1 = 0$ or $z_2 = 0$.
+\end{lemma}
+
+\begin{proof}
+Suppose $z_1 = 0$. Since $(z_1, z_2) \neq (0,0)$, we have $z_2 \neq 0$.
+Then~\eqref{eq:fz1} gives $2 m_2 z_2 / e^3 = 2 m_2 z_2$, so $e = 1$, and~\eqref{eq:fz5}
+gives $2 m_2 z_2 / d^3 = 2 m_2 z_2$, so $d = 1$.
+However, $e^2 = x^2 + y^2 + z_2^2 = x^2 + d^2 = x^2 + 1 > 1 = e^2$, a contradiction.
+The case $z_2 = 0$ is identical by symmetry.
+(Formalized as \texttt{Spatial5C2v.no\_zero\_height}.)
+\end{proof}
+
+By Dziobek's theorem~\cite{Dziobek1900}, every strictly spatial 5-body central
+configuration with $\lambda = M$ satisfies $r_{ij}^{-3} = 1 - A_i A_j$ with
+$\sum_{i=1}^5 m_i A_i = 0$ and $m_i A_i$ proportional to the oriented tetrahedral volume
+$\Delta_i$ opposite body $i$.
+For~\eqref{eq:c2v-coords}, evaluating the $4 \times 4$ determinants yields
+$\Delta_1 : \Delta_2 : \Delta_3 : \Delta_4 : \Delta_5 = z_2 : z_2 : (-z_1) : (-z_1) : 2(z_1 - z_2)$.
+Setting $A_1 = A_2 = u$, $A_3 = A_4 = v$, and $A_5 = w = -(2 m_1 u + 2 m_2 v)/m_5$ gives
+the exact height relation $m_1 u z_1 + m_2 v z_2 = 0$.
+Multiplying by $4 z_1$ and $4 z_2$ and substituting $4 z_1^2 = 4 c^2 - a^2$,
+$4 z_2^2 = 4 d^2 - b^2$, and $2 z_1 z_2 = c^2 + d^2 - e^2$ yields~\eqref{eq:dziobek-2var}.
+Fixing the $\Z_2$ gauge $(u,v) \sim (-u,-v)$ by $u > 0$, the valid domain splits into two
+disjoint open regions:
+\begin{align*}
+  \mathcal{D}^+ &:= \{(u,v) \in (0,1) \times (0,1)\}
+    &&\text{(convex-interior $(4,1)$ type: $z_1 z_2 < 0$)},\\
+  \mathcal{D}^- &:= \{(u,v) \in (0,1) \times (-1,0) : t_c > 0,\; t_d > 0\}
+    &&\text{(pyramidal/bipyramidal $(3,2)$ type: $z_1 z_2 > 0$)},
+\end{align*}
+where $t_c = m_5 + 2 m_1 u^2 + 2 m_2 uv$ and $t_d = m_5 + 2 m_1 uv + 2 m_2 v^2$.
+
+\begin{proposition}[Exact Dziobek-to-Newton reconstruction]\label{prop:reconstruct}
+Let $(m_1, m_2, m_5) \in \R_{>0}^3$. Every solution $(u, v, a, b, c, d, e)$ of the
+Dziobek system~\eqref{eq:dziobek-2var} with $u > 0$, $v \neq 0$, $a,b,c,d,e > 0$,
+$4c^2 > a^2$, and $4d^2 > b^2$ constructs an exact strictly spatial $C_{2v}$ central
+configuration via $x = a/2$, $y = b/2$, $z_1 = \sqrt{c^2 - x^2} > 0$, and
+$z_2 = -(m_1 u / (m_2 v)) z_1$, satisfying~\eqref{eq:fx1}--\eqref{eq:fz3}.
+(Formalized as \texttt{Spatial5C2v.dziobek\_to\_newtonian}.)
+\end{proposition}
+
+Crucially, the Euclidean realizability inequalities $4c^2 > a^2$ and $4d^2 > b^2$ do
+\emph{not} need to be checked separately: they hold automatically at every real zero of
+$(F_1, F_2)$ in $\mathcal{D}^+ \cup \mathcal{D}^-$.
+
+\begin{theorem}[Automatic Strict 3D Realizability]\label{thm:auto-3d}
+Let $(m_1, m_2, m_5) \in \R_{>0}^3$ be arbitrary positive masses. Every zero
+$(u,v) \in \mathcal{D}^+ \cup \mathcal{D}^-$ of~\eqref{eq:dziobek-2var} automatically
+satisfies $4c^2 > a^2$ and $4d^2 > b^2$, and therefore reconstructs a genuine strictly
+spatial $C_{2v}$ central configuration.
+\end{theorem}
+
+\begin{proof}
+Recall that $\phi(t) = t^{-2/3}$ is strictly decreasing on $(0,\infty)$ with $\phi(1) = 1$.
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Case $(u,v) \in \mathcal{D}^-$ ($u > 0$, $v < 0$).}
+        Set $X = 2m_1 u + 2m_2 v$. Since $u > 0 > v$, the products $uX$ and $vX$ cannot
+        both be strictly positive, so $\min(t_c, t_d) \le m_5$, whence
+        $\max(c^2, d^2) \ge 1$. Meanwhile $uv < 0$ implies $1 - uv > 1$, so $e^2 < 1$.
+        Thus $c^2 + d^2 > \max(c^2, d^2) \ge 1 > e^2$, i.e.\ $c^2 + d^2 - e^2 > 0$.
+        From $F_1 = 0$ and $v < 0$, we obtain
+        $m_1 u (4c^2 - a^2) = -2m_2 v (c^2 + d^2 - e^2) > 0$, so $4c^2 > a^2$;
+        from $F_2 = 0$ and $u > 0$, we obtain
+        $(-m_2 v)(4d^2 - b^2) = 2m_1 u (c^2 + d^2 - e^2) > 0$, so $4d^2 > b^2$.
+  \item \emph{Case $(u,v) \in \mathcal{D}^+$ ($0 < u, v < 1$).}
+        Multiplying $F_1 = 0$ by $m_1 u$ and $F_2 = 0$ by $m_2 v$ yields the exact
+        identity
+        \begin{equation}\label{eq:sym-height-id}
+          (m_1 u)^2 (4c^2 - a^2) = -2 m_1 m_2 u v (c^2 + d^2 - e^2) = (m_2 v)^2 (4d^2 - b^2).
+        \end{equation}
+        Hence $4c^2 - a^2$ and $4d^2 - b^2$ have the same sign. Suppose for contradiction
+        that $4c^2 \le a^2$ and $4d^2 \le b^2$. Since $u, v > 0$,~\eqref{eq:sym-height-id}
+        forces $c^2 + d^2 \ge e^2$. By $(m_1, u, a, c) \leftrightarrow (m_2, v, b, d)$
+        symmetry, assume without loss of generality that $0 < u \le v < 1$.
+        Then $X = 2m_1 u + 2m_2 v > 0$ implies $t_d - t_c = (v - u) X \ge 0$, so
+        $d^2 \le c^2$; simultaneously $0 < 1 - uv \le 1 - u^2$ implies $a^2 \le e^2$.
+        Combining these inequalities with $4c^2 \le a^2$ gives
+        \[
+          c^2 + d^2 \;\le\; 2 c^2 \;\le\; \tfrac{1}{2} a^2 \;\le\; \tfrac{1}{2} e^2 \;<\; e^2,
+        \]
+        contradicting $c^2 + d^2 \ge e^2$.
+\end{enumerate}
+(Formalized in full generality as
+{\small\texttt{Spatial5C2v.automatic\_\allowbreak strict\_\allowbreak 3D\_\allowbreak realizability}}
+and {\small\texttt{Spatial5C2v.dziobek\_\allowbreak zero\_\allowbreak to\_\allowbreak newtonian}}.)
+\end{proof}
+
+\section{Global Real Compactness, Analytical Brouwer Degrees, and Complex Ray Elimination}
+
+\begin{theorem}[Global Universal Real Compactness]\label{thm:compactness}
+For \emph{every} positive mass triple $(m_1, m_2, m_5) \in \R_{>0}^3$, the real zero
+sets $Z^\pm := \{p \in \mathcal{D}^\pm : F_1(p) = F_2(p) = 0\}$ are compact subsets of
+$\mathcal{D}^\pm$, contained inside explicit closed bounded regions
+$K^\pm(m_1, m_2, m_5) \subset \mathcal{D}^\pm$.
+\end{theorem}
+
+\begin{proof}
+We establish explicit quantitative collar bounds depending only on $(m_1, m_2, m_5)$:
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Origin box:} Set $\rho := \min\bigl(\tfrac{1}{4},\, \sqrt{m_5 / (20(m_1+m_2))}\bigr) > 0$.
+        Whenever $0 < u \le \rho$ and $|v| \le \rho$, all five arguments
+        $1 - u^2$, $1 - v^2$, $1 - uv$, $t_c/m_5$, $t_d/m_5$ lie in $[9/10, 11/10]$,
+        so $a^2, b^2, c^2, d^2, e^2 \in [11/12, 13/12]$. Writing $X = m_1 u > 0$,
+        $Y = m_2 v$, we have $|4c^2 - a^2 - 3| \le 5/12$, $|4d^2 - b^2 - 3| \le 5/12$,
+        and $|c^2 + d^2 - e^2 - 1| \le 3/12$. If $F_1 = F_2 = 0$, then
+        $|3X + 2Y| \le \frac{5}{12} X + \frac{6}{12}|Y|$ and
+        $|2X + 3Y| \le \frac{6}{12} X + \frac{5}{12}|Y|$.
+        Using $5X = 3(3X+2Y) - 2(2X+3Y)$ and $5Y = 3(2X+3Y) - 2(3X+2Y)$ gives
+        $5(X + |Y|) \le \frac{55}{12}(X + |Y|)$, a contradiction.
+  \item \emph{Coordinate axis collars:} Let $T := 1 + 2(m_1 + m_2)/m_5$ and
+        $c_0 := \phi(T) \in (0, 1]$, so $c^2, d^2 \ge c_0$ everywhere on
+        $\mathcal{D}^+ \cup \mathcal{D}^-$. Using the elementary Lipschitz bound
+        $|\phi(t) - 1| \le 2\varepsilon$ for $|t - 1| \le \varepsilon \le 1/4$, set
+        $\delta_u := \min\bigl(\tfrac{1}{4},\, \frac{c_0}{8T},\, \frac{m_2 \rho c_0}{16 m_1}\bigr)$
+        and $\delta_v := \min\bigl(\tfrac{1}{4},\, \frac{c_0}{8T},\, \frac{m_1 \rho c_0}{16 m_2}\bigr)$.
+        For $0 < u \le \delta_u$ and $|v| \ge \rho$, we have $c^2 + d^2 - e^2 \ge c_0/2$
+        and $|m_1 u (4c^2 - a^2)| < m_2 \rho c_0 \le 2m_2 |v| (c^2 + d^2 - e^2)$, so
+        $F_1 > 0$ on $\mathcal{D}^+$ and $F_1 < 0$ on $\mathcal{D}^-$.
+        Symmetrically, for $0 < |v| \le \delta_v$ and $u \ge \rho$, $F_2 > 0$ on both
+        $\mathcal{D}^+$ and $\mathcal{D}^-$.
+  \item \emph{Outer boundary of $\mathcal{D}^+$:} On $\mathcal{D}^+$, $c^2, d^2 < 1 < e^2$.
+        For $u \ge u_{\max}^+ := \sqrt{1 - (4 + 4m_2/m_1)^{-2}} > 1/2$, we have
+        $a^2 \ge 4 + 4m_2/m_1$, whence $F_1 < m_1 (1/2)(-4m_2/m_1) + 2m_2 = 0$.
+        Symmetrically, $v \ge v_{\max}^+ := \sqrt{1 - (4 + 4m_1/m_2)^{-2}}$ gives $F_2 < 0$.
+  \item \emph{Collision and outer boundaries of $\mathcal{D}^-$:}
+        Set $\eta_c := \min\bigl(\tfrac{1}{2},\, ((2m_2+m_1)/(m_1 \delta_u) + 1)^{-2}\bigr)$
+        and $\eta_d := \min\bigl(\tfrac{1}{2},\, ((2m_1+m_2)/(m_2 \delta_v) + 1)^{-2}\bigr)$.
+        Whenever $u \ge \delta_u$ and $t_c/m_5 \le \eta_c$, we have $2m_1 u + 2m_2 v < 0$,
+        hence $t_d > m_5$, $d^2 < 1$, $e^2 < 1$, and $c^2 \ge (2m_2+m_1)/(m_1 \delta_u) + 1$,
+        forcing $F_2 > 2m_1 \delta_u c^2 - 4m_2 - 2m_1 > 0$.
+        Symmetrically, $-v \ge \delta_v$ and $t_d/m_5 \le \eta_d$ forces $F_1 < 0$.
+        Finally, with $t_c/m_5 \ge \eta_c$ (so $c^2 \le C_{\max} := \phi(\eta_c)$),
+        setting $u_{\max}^- := \sqrt{1 - (4C_{\max} + 4m_2/m_1 + 1)^{-2}} > 1/2$ yields
+        $F_1 < 0$ for $u \ge u_{\max}^-$; symmetrically $v \le v_{\min}^- :=
+        -\sqrt{1 - (4\phi(\eta_d) + 4m_1/m_2 + 1)^{-2}} < -1/2$ yields $F_2 > 0$.
+\end{enumerate}
+Since $F_1, F_2$ are continuous on the closed bounded sets $K^\pm \subset \mathcal{D}^\pm$
+cut out by these collars, $Z^\pm = K^\pm \cap F^{-1}(0)$ are compact.
+(Formalized globally as \texttt{Spatial5C2v.real\_zeros\_compact\_Dplus} and
+\texttt{Spatial5C2v.real\_zeros\_compact\_Dminus}.)
+\end{proof}
+
+\begin{theorem}[Purely Analytical Brouwer Degrees and Universal Existence]\label{thm:degrees}
+For every $(m_1, m_2, m_5) \in \R_{>0}^3$, the Brouwer degrees satisfy
+\[
+  \deg(F, \mathcal{D}^+, 0) = +1 \qquad \text{and} \qquad \deg(F, \mathcal{D}^-, 0) = -1.
+\]
+Consequently, every positive mass triple admits at least one strictly spatial $C_{2v}$
+central configuration in $\mathcal{D}^+$ and at least one in $\mathcal{D}^-$, and for
+every regular mass triple the total count of labeled $C_{2v}$ configurations is even and
+at least $2$.
+\end{theorem}
+
+\begin{proof}
+Unlike Version~1, this proof is \emph{entirely analytical} and requires zero numerical
+enumeration.
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Degree $+1$ on $\mathcal{D}^+$:}
+        Let $\Omega^+ := [\delta_u, u_{\max}^+] \times [\delta_v, v_{\max}^+] \subset \mathcal{D}^+$
+        and define the affine model map $G^+(u, v) := (1/2 - u,\, 1/2 - v)$.
+        Since $\delta_u, \delta_v \le 1/4 < 1/2 < u_{\max}^+, v_{\max}^+$, the unique zero
+        of $G^+$ is $(1/2, 1/2) \in \operatorname{int}(\Omega^+)$ with
+        $\det DG^+ = (-1)(-1) = +1 > 0$.
+        Along the four edges of $\partial \Omega^+$, the collar bounds of
+        Theorem~\ref{thm:compactness} (together with $F_1, F_2 > 0$ on the origin corner
+        $(0, \rho]^2 \cap \mathcal{D}^+$) guarantee that $F_1$ and $G_1^+$ are both $> 0$
+        on $u = \delta_u$ and both $< 0$ on $u = u_{\max}^+$, while $F_2$ and $G_2^+$ are
+        both $> 0$ on $v = \delta_v$ and both $< 0$ on $v = v_{\max}^+$.
+        Hence the straight-line homotopy $H_t^+ = (1-t)F + t G^+$ never vanishes on
+        $\partial \Omega^+$ for any $t \in [0, 1]$, so
+        $\deg(F, \mathcal{D}^+, 0) = \deg(F, \Omega^+, 0) = \deg(G^+, \Omega^+, 0) = +1$.
+  \item \emph{Degree $-1$ on $\mathcal{D}^-$:}
+        Set $K := \max(8/m_1, 8/m_2, 16/m_5) > 0$,
+        \begin{align*}
+          \rho_{\mathrm{hom}} &:= \min\bigl(\rho,\, 1/(12 K m_1),\, 1/(12 K m_2)\bigr), \\
+          \delta_u' &:= \min\bigl(\delta_u,\, m_2 \rho_{\mathrm{hom}}/(3 m_1)\bigr), \qquad
+          \delta_v' := \min\bigl(\delta_v,\, m_1 \rho_{\mathrm{hom}}/(3 m_2)\bigr),
+        \end{align*}
+        and define the explicit quadratic model map
+        \[
+          G^-(u, v) := \bigl(3 m_1 u + 2 m_2 v - K(m_1 u)^2,\; 2 m_1 u + 3 m_2 v + K(m_2 v)^2\bigr).
+        \]
+        Writing $\xi = K m_1 u > 0$ and $\eta = -K m_2 v > 0$, the equation $G^- = 0$
+        reads $2\eta = 3\xi - \xi^2$ and $4(2\xi - 3\eta + \eta^2) = 0$, which eliminates
+        $\eta$ into the exact factorization
+        \[
+          \xi (\xi - 1)(\xi^2 - 5\xi + 10) = 0.
+        \]
+        Since $\xi^2 - 5\xi + 10 = (\xi - 5/2)^2 + 15/4 > 0$, the \emph{unique} zero of
+        $G^-$ in $(0,\infty) \times (-\infty, 0)$ is
+        $(u_0, v_0) = \bigl(\frac{1}{Km_1}, -\frac{1}{Km_2}\bigr)$, which lies strictly
+        inside the compact domain $\Omega^- \subset \mathcal{D}^-$ cut out by
+        $u \in [\delta_u', u_{\max}^-]$, $v \in [v_{\min}^-, -\delta_v']$,
+        $\max(u, -v) \ge \rho_{\mathrm{hom}}$, $t_c/m_5 \ge \eta_c$, and $t_d/m_5 \ge \eta_d$
+        (note $m_1 u_0 + m_2 v_0 = 0 \implies t_c = t_d = m_5$).
+        At $(u_0, v_0)$, the Jacobian is
+        \[
+          DG^-(u_0, v_0) = \begin{pmatrix} m_1 & 2 m_2 \\ 2 m_1 & m_2 \end{pmatrix},
+          \qquad \det DG^-(u_0, v_0) = -3 m_1 m_2 < 0.
+        \]
+        On every boundary component of $\partial \Omega^-$, the straight-line homotopy
+        $H_t^- = (1-t)F + t G^-$ never vanishes for any $t \in [0, 1]$:
+        on the left ($u = \delta_u'$), right ($u = u_{\max}^-$), and $t_d = m_5 \eta_d$
+        boundaries both $F_1 < 0$ and $G_1^- < 0$; on the top ($v = -\delta_v'$), bottom
+        ($v = v_{\min}^-$), and $t_c = m_5 \eta_c$ boundaries both $F_2 > 0$ and $G_2^- > 0$;
+        and on the origin arc $\max(u, -v) = \rho_{\mathrm{hom}}$ both $F$ and $G^-$
+        deviate from $(3m_1 u + 2m_2 v, 2m_1 u + 3m_2 v)$ by at most
+        $(\frac{5}{12} X + \frac{6}{12}|Y|,\, \frac{6}{12} X + \frac{5}{12}|Y|)$, so their
+        convex combination satisfies the same bound and cannot vanish.
+        Hence $\deg(F, \mathcal{D}^-, 0) = \deg(G^-, \Omega^-, 0) = \operatorname{sgn}(-3m_1 m_2) = -1$.
+\end{enumerate}
+By Brouwer degree existence, $F$ has at least one zero in $\mathcal{D}^+$ and at least
+one in $\mathcal{D}^-$; by Theorem~\ref{thm:auto-3d}, every such zero is automatically
+realizable as a strictly spatial $C_{2v}$ central configuration.
+(Boundary non-vanishing for $H_t^\pm$ and uniqueness + Jacobian determinant of $G^\pm$ are
+formally verified in \texttt{Spatial5C2v.DegreeHomotopy}.)
+\end{proof}
+
+We now analyze the complexified 7-variable Dziobek polynomial system in $\C^7$:
+$a^3(1-u^2)=1$, $b^3(1-v^2)=1$, $e^3(1-uv)=1$, $c^3 t_c = m_5$, $d^3 t_d = m_5$,
+$F_1 = F_2 = 0$.
+
+\begin{theorem}[Complete Elimination of All 31 Finite Complex Collision Subsets]\label{thm:complex-rays}
+For every $(m_1, m_2, m_5) \in \R_{>0}^3$---with zero exceptional mass curves---no
+Puiseux branch in $\C^7$ has finite limit $(u_0, v_0) \in \C^2$ with any non-empty subset
+$S \subseteq \{a,b,c,d,e\}$ tending to $\infty$.
+\end{theorem}
+
+\begin{proof}
+Every distance in $S$ has its denominator vanishing at $(u_0, v_0)$, while distances
+outside $S$ have finite nonzero limits. Notice that $a \in S$, $e \in S$, or $c \in S$
+forces $u_0 \neq 0$ (since $t_c(0, v_0) = m_5 > 0$), and symmetrically $b, e,$ or $d \in S$
+forces $v_0 \neq 0$. We partition all $31$ non-empty subsets into four exhaustive classes:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Denominator-incompatible subsets ($16$ subsets):}
+        \begin{itemize}
+          \item If $a, e \in S$ (so $u_0^2 = 1$ and $u_0 v_0 = 1$), then $v_0^2 = 1$
+                (forcing $b \in S$) and $t_c = t_d = m_5 + 2m_1 + 2m_2 > 0$.
+                Symmetrically for $b, e \in S$. This rules out $\{a,e\}$, $\{b,e\}$,
+                $\{a,c,e\}$, $\{a,d,e\}$, $\{b,c,e\}$, $\{b,d,e\}$, $\{a,b,c,e\}$,
+                $\{a,b,d,e\}$, and $\{a,b,c,d,e\}$ ($9$ subsets).
+          \item If $c, d \in S$ ($t_c = t_d = 0$), subtracting gives
+                $(u_0 - v_0)(2m_1 u_0 + 2m_2 v_0) = 0$; since $m_5 > 0$ forbids
+                $2m_1 u_0 + 2m_2 v_0 = 0$, we get $u_0 = v_0$ with
+                $u_0^2 = -m_5/(2(m_1+m_2)) < 0$, so $1 - u_0^2 = 1 - v_0^2 = 1 - u_0 v_0 > 1 \neq 0$.
+                This rules out all $7$ remaining subsets containing $\{c,d\}$ and any of
+                $\{a,b,e\}$: $\{a,c,d\}$, $\{b,c,d\}$, $\{c,d,e\}$, $\{a,b,c,d\}$,
+                $\{a,c,d,e\}$, $\{b,c,d,e\}$ (and $\{a,b,c,d,e\}$ already counted).
+        \end{itemize}
+  \item \emph{Singletons ($5$ subsets) and uncoupled pairs ($3$ subsets):}
+        \begin{itemize}
+          \item $\{a\}$ ($F_1 = -m_1 u_0 a^2 + O(1)$), $\{b\}$ ($F_2 = -m_2 v_0 b^2 + O(1)$),
+                $\{e\}$ ($F_1 = -2m_2 v_0 e^2 + O(1)$), $\{c\}$ ($F_2 = 2m_1 u_0 c^2 + O(1)$),
+                and $\{d\}$ ($F_1 = 2m_2 v_0 d^2 + O(1)$) each leave a single uncancelled
+                leading term with nonzero coefficient.
+          \item $\{a,b\}$: $u_0 = -v_0 = \pm 1$ (since $u_0 = v_0 \implies e \in S$), and
+                $b$ does not appear in $F_1 = -m_1 u_0 a^2 + O(1)$, impossible.
+          \item $\{a,c\}$: $a$ does not appear in $F_2 = 2m_1 u_0 c^2 + O(1)$ with
+                $u_0 = \pm 1$, impossible. Symmetrically $\{b,d\}$ fails in $F_1$.
+        \end{itemize}
+  \item \emph{Coupled pairs ($4$ subsets):}
+        \begin{itemize}
+          \item $\{c,e\}$: $u_0 v_0 = 1 \implies u_0 \neq 0$. Leading order in
+                $F_2 = 2m_1 u_0 (c^2 - e^2) + O(1)$ forces $c^2 \sim e^2$; substituting
+                into $F_1$ yields $F_1 \sim (4m_1 u_0 + 2m_2 v_0 - 2m_2 v_0) c^2 = 4m_1 u_0 c^2 \neq 0$.
+                Symmetrically for $\{d,e\}$.
+          \item $\{c,d\}$: $u_0 = v_0 \neq 0$. If $c^2 \gg d^2$ then $F_2 \sim 2m_1 u_0 c^2 \neq 0$;
+                if $d^2 \gg c^2$ then $F_1 \sim 2m_2 u_0 d^2 \neq 0$; if $c^2, d^2$ share
+                leading order, the $2 \times 2$ matrix in $(c^2, d^2)$ has determinant
+                $(4m_1+2m_2)(4m_2+2m_1) - 4m_1 m_2 = 8(m_1 + m_2)^2 > 0$.
+          \item $\{a,d\}$ (WLOG $u_0 = 1$): since $a$ does not appear in $F_2$,
+                cancellation in $F_2 = (4m_2 v + 2m_1 u) d^2 + O(1)$ forces
+                $v_0 = -m_1/(2m_2)$; then $t_d(1, v_0) = 0$ forces the Hampton--Jensen
+                curve $m_1^2 = 2 m_2 m_5$ (and $m_1 \neq 2m_2$ since $b \notin S$).
+                Expanding $u = 1 - \varepsilon$, $v = -m_1/(2m_2) + \delta$ ($\varepsilon, \delta \to 0$)
+                gives the exact identity
+                $t_d = 2 m_5 \varepsilon - 2 m_1 \varepsilon \delta + 2 m_2 \delta^2$.
+                Meanwhile $F_1 = -m_1(a^2 + d^2) + o(a^2, d^2) = 0$ forces $a^2 \sim -d^2$,
+                so cubing yields $t_d^2 \sim -4 m_5^2 \varepsilon^2$, i.e.\
+                $t_d \sim \pm 2 i m_5 \varepsilon$. Comparing with $t_d = 2m_5 \varepsilon + 2m_2 \delta^2 + o(\varepsilon)$
+                forces $2m_2 \delta^2 \sim (-2 \pm 2i) m_5 \varepsilon$, hence
+                $\delta = \Theta(\varepsilon^{1/2})$. Then in $F_2$,
+                $(4m_2 v + 2m_1 u) d^2 = (4m_2 \delta - 2m_1 \varepsilon) d^2 = \Theta(\varepsilon^{1/2 - 2/3}) = \Theta(\varepsilon^{-1/6}) \to \infty$
+                cannot cancel the $O(1)$ terms. Symmetrically for $\{b,c\}$.
+        \end{itemize}
+  \item \emph{Remaining triples ($3$ subsets):}
+        \begin{itemize}
+          \item $\{a,b,e\}$ ($u = 1 - \varepsilon$, $v = 1 - \eta$): if $\eta = o(\varepsilon)$
+                then $b^2 \gg a^2, e^2$ is uncancelled in $F_2$; symmetrically
+                $\varepsilon = o(\eta)$ is impossible. Thus $\eta \sim k \varepsilon$
+                ($k \in \C^*$). Cubing the leading equations of $F_1, F_2$ gives
+                $(1+k)^2 = -32(m_2/m_1)^3$ and $(1+k)^2 = -32(m_1/m_2)^3 k^2$, whence
+                $k^2 = (m_2/m_1)^6 > 0$, forcing $k \in \R$ and $(1+k)^2 \ge 0 > -32(m_2/m_1)^3$.
+          \item $\{a,b,c\}$ ($u = 1 - \varepsilon$, $v = -1 + \eta$, forcing $2m_2 = 2m_1 + m_5$):
+                from $F_2 = m_2 b^2 + 2m_1 c^2 + O(1)$, $b^2$ and $c^2$ must share leading
+                order with $m_2 b^2 \sim -2m_1 c^2$.
+                If $4m_1 = 2m_2$ (so $m_2 = m_5 = 2m_1$), then
+                $t_c = 4m_1 \eta + 2m_1 \varepsilon^2 - 4m_1 \varepsilon \eta$ and
+                $4m_1 u + 2m_2 v = 4m_1 (\eta - \varepsilon)$.
+                Here $\varepsilon^2 = o(\eta)$ gives $t_c/m_5 \sim 2\eta \sim 1 - v^2$,
+                contradicting $b^2 \sim -c^2$ since $(-1)^3 \neq 1$; $\eta = o(\varepsilon^2)$
+                gives $c^2 \ll b^2$; and $\eta \sim \gamma \varepsilon^2$ gives
+                $c^2 = \Theta(\varepsilon^{-4/3})$, so
+                $(4m_1 u + 2m_2 v) c^2 = \Theta(\varepsilon^{-1/3}) \ll a^2 = \Theta(\varepsilon^{-2/3})$
+                leaves $-m_1 a^2$ uncancelled in $F_1$.
+                If $4m_1 \neq 2m_2$, then $F_1 = (4m_1 - 2m_2) c^2 - m_1 a^2 + O(1)$ forces
+                $a^2, b^2, c^2$ to share the same order, hence $\eta \sim k \varepsilon$
+                ($k \in \C^*$). Cubing gives
+                $k^2 = -(m_2/m_1)^3 (4m_1 - 2m_2)^3 / (8 m_1^3)$ and
+                $m_1^3 (-4m_1 + 2m_2 + 2m_2 k)^2 = 4(4m_1 - 2m_2)^3 m_5^2$.
+                For $4m_1 < 2m_2$, $k^2 > 0 \implies k \in \R$, making the LHS $\ge 0 >$ RHS;
+                for $4m_1 > 2m_2$, $k^2 < 0 \implies k \in i\R \setminus \{0\}$, making
+                $\operatorname{Im}(\mathrm{LHS}) = 4 m_1^3 m_2 (-4m_1 + 2m_2)\operatorname{Im}(k) \neq 0 = \operatorname{Im}(\mathrm{RHS})$.
+                Symmetrically for $\{a,b,d\}$.
+        \end{itemize}
+\end{enumerate}
+Every symmetry class of all $31$ subsets is formally verified in
+\texttt{Spatial5C2v.CompactnessAndRays}.
+\end{proof}
+
+\begin{proposition}[Infinity Rays in $\C^7$]\label{prop:inf-rays}
+Consider any Puiseux branch with $u \to \infty$ and $v \sim c_0 u^\alpha$ ($\alpha \le 1$
+by symmetry, $c_0 \in \C^*$).
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{All non-homogeneous rays ($\alpha < 1$) are impossible for all
+        $(m_1, m_2, m_5) \in \R_{>0}^3$.}
+        Using~\eqref{eq:sym-height-id}, $(m_1 u)^2 (4c^2 - a^2) = (m_2 v)^2 (4d^2 - b^2)$:
+        for generic $c_0$ with $-1 < \alpha < 1$, matching $O(u^{2/3})$ forces
+        $4c^2 \sim a^2 \iff m_1 = 4m_5$, whereas $F_2 = 0$ forces $d^2 \sim e^2 \iff m_5 = 2m_1$,
+        contradicting $m_1, m_5 > 0$.
+        For generic $c_0$ with $\alpha \le -1$, the RHS is $O(u^{2\alpha}) = O(u^{-2})$;
+        if $m_1 \neq 4m_5$ then $\mathrm{LHS} = \Theta(u^{2/3})$, and if $m_1 = 4m_5$
+        then $4c^2 - a^2 = -\frac{3}{4} A_0 u^{-10/3} + o(u^{-10/3})$ gives
+        $\mathrm{LHS} = \Theta(u^{-4/3}) \gg O(u^{-2})$.
+        For the three abnormal blow-up values: at $\alpha = 0, c_0 = \pm 1$ ($b \to \infty$),
+        $m_1 \neq 4m_5$ forces $b^2 = \Theta(u^{2/3})$ which dominates $u(d^2 - e^2) = O(u^{1/3})$
+        in $F_2$, while $m_1 = 4m_5$ gives $\mathrm{LHS} = O(u^{-1/3}) \to 0$ vs
+        $\mathrm{RHS} \sim -m_2^2 b^2 \to \infty$; at $\alpha = -1, c_0 = 1$ ($e \to \infty$)
+        or $c_0 = -m_5/(2m_1)$ ($d \to \infty$), $F_2$ is dominated by $-2m_1 u e^2$ or
+        $2m_1 u d^2$ respectively.
+  \item \emph{The degenerate homogeneous line ($\alpha = 1$, $m_1 + m_2 c_0 = 0$) is
+        impossible for all $(m_1, m_2, m_5) \in \R_{>0}^3$.}
+        Writing $v = -(m_1/m_2) u + w$ ($w = o(u)$): if $u w \to \infty$, then
+        $c^2, d^2 \gg a^2, b^2, e^2$ forces $c^2 \sim d^2$, hence $m_1 = m_2$.
+        When $m_1 = m_2$, the exact identity
+        $F_1 - F_2 = m_1 u (4e^2 - a^2 - b^2) + m_1 w (2c^2 - 2d^2 + b^2 - 2e^2)$
+        has leading term $m_1 u (4e^2 - a^2 - b^2) = \Theta(u^{-1/3})$ (since
+        $|4\omega_e - \omega_a - \omega_b| \ge 4 - 2 = 2 > 0$ for any cube roots of unity),
+        strictly dominating $w(2c^2 - 2d^2)$ for every $w = o(u)$ (while if $t_c \to 0$ or
+        $t_d \to 0$ at $u w \to \mp m_5/(2m_1)$, $2m_1 u c^2$ or $-2m_1 u d^2$ dominates $F_1$).
+  \item \emph{Homogeneous rays ($\alpha = 1$, $v = t u + \dots$, $1 + \mu t \neq 0$,
+        $\mu = m_2/m_1$, $\eta = m_5/m_1$):}
+        Setting $s = t^{-1/3}$ ($p = s^2$, $t = s^{-3}$) and cube-root branch parameters
+        $(q, r) \in \{1, \omega, \omega^2\}^2$ ($\omega^3 = 1$), leading-order balance
+        reduces to a degree-4 polynomial $\mathcal{E}_{q,r}(s, \mu) = 0$ fixing $s(\mu)$
+        and $z(s, \mu)$, together with the codimension-1 mass constraint
+        $\eta^2 = 4(1 + \mu t)^2 z^3$.
+        At order $O(u^{-2})$, eliminating the sub-leading coefficient $t_1$ yields a rational
+        requirement $\eta = \eta_{\mathrm{req}}(s, \mu)$, giving a codimension-2 obstruction
+        $\eta_{\mathrm{req}}(s, \mu)^2 - 4(1 + \mu t)^2 z^3 = 0$.
+        For the real cube-root branch $(q, r) = (1, 1)$, exact symbolic resultant
+        computation in $\Z[\mu]$ (\texttt{scripts/verify\_infinity\_rays.py}) proves
+        unconditionally that the only positive real resultant roots with $1 + \mu t \neq 0$
+        and $z \neq 0$ are $\mu \approx 0.306071$ and its reciprocal $3.267214$, both of
+        which give strictly negative $\eta_{\mathrm{req}} \in \{-0.7737, -2.5279\} < 0$,
+        ruling out $(q, r) = (1, 1)$ for \emph{all} $(\mu, \eta) \in \R_{>0}^2$.
+        Across the four remaining conjugate pairs of non-real cube-root branches
+        $(1, \omega)$, $(\omega, 1)$, $(\omega, \omega)$, $(\omega, \omega^2)$, a numerical
+        scan over $\mu \in [10^{-4}, 10^4]$ yields minimum relative obstruction $\ge 0.693$
+        for $\operatorname{Re}(\eta) > 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{remark}[Honest status of global complex finiteness]
+While Theorem~\ref{thm:compactness}, Theorem~\ref{thm:degrees}, and
+Theorem~\ref{thm:complex-rays} are unconditional for all $(m_1, m_2, m_5) \in \R_{>0}^3$,
+completing an unconditional algebraic proof of finiteness for \emph{all} positive masses
+(without even codimension-2 exceptions) would additionally require certifying the
+$\Z[\mu]$ norm-resultant over $\Q(\omega)$ for the four non-real cube-root branches of
+Proposition~\ref{prop:inf-rays}(iii).
+For every specific mass triple, however, finiteness and exact real counts are certified
+directly and completely by our 2D interval/Krawczyk certifier in Section~\ref{sec:cert}.
+\end{remark}
+
+\section{Exact Dual Pitchfork Thresholds and the Two-Parameter Cusp Diagram}
+
+Along the equal-pair symmetry line $m_1 = m_2 = 1$ with arbitrary fifth mass $m_5 > 0$,
+two exact symmetric branches exist for all $m_5 > 0$:
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{Regular tetrahedron + center ($\mathcal{D}^+$):}
+        $u = v = \sqrt{(R - 1)/(R + 4/m_5)}$ where $R = 16\sqrt{6}/9$, with
+        $c^2 = \frac{3}{8} a^2$ and $t_c = R(1 - u^2)$.
+        Differentiating the antisymmetric mode $(u + \varepsilon, u - \varepsilon)$
+        yields the normalized pitchfork eigenvalue
+        \[
+          \lambda_{\mathrm{tet}}(m_5)
+          = 1 - \frac{4 u^2}{m_5 t_c} - \frac{4 u^2}{3(1 - u^2)}
+          = -\frac{12\bigl((512 - 84\sqrt{6}) m_5 - 81\bigr)}{432\sqrt{6}(m_5 + 4)},
+        \]
+        which vanishes if and only if $m_5 = m_c = 81/(512 - 84\sqrt{6})
+        = (10368 + 1701\sqrt{6})/54952 \approx 0.264495961066$~\cite{AlvarezRamirez2016}.
+  \item \textbf{Square pyramid ($\mathcal{D}^-$):}
+        $v = -u$ with $w = 0$, $c = d = 1$, $a^2 = 2 e^2$, and $m_5$-independent
+        Dziobek coordinates
+        \[
+          u_*^2 = \frac{2\sqrt{2} - 1}{2\sqrt{2} + 1} = \frac{9 - 4\sqrt{2}}{7},
+          \qquad
+          e_*^2 = (1 + u_*^2)^{-2/3} = \left(\frac{9 + 4\sqrt{2}}{32}\right)^{1/3}.
+        \]
+        Differentiating $g(\varepsilon) = F_1(u_* + \varepsilon, -u_* + \varepsilon) +
+        F_2(u_* + \varepsilon, -u_* + \varepsilon)$ at $\varepsilon = 0$ and using
+        $u_*^2 / (1 - u_*^2) = (2\sqrt{2} - 1)/2$ yields
+        \[
+          \lambda_{\mathrm{pyr}}(m_5)
+          = 16 - 8 e_*^2 - \frac{8}{3}\frac{u_*^2}{1 - u_*^2}(2 e_*^2)
+            - \frac{64 u_*^2}{3 m_5}
+          = \frac{16}{3 m_5}\bigl(3 - (\sqrt{2}+1) e_*^2\bigr)(m_5 - m_p^*),
+        \]
+        which vanishes if and only if $m_5 = m_p^* := 4 u_*^2 / (3 - (\sqrt{2}+1) e_*^2)
+        \approx 1.677188796521$ and changes sign strictly across $m_p^*$ (creating two
+        $C_{2v}$ deformed triangular bipyramids for $m_5 < m_p^*$).
+        Cubing $3 m_p^* - 4 u_*^2 = (\sqrt{2}+1) e_*^2 m_p^*$ gives
+        $32(3 m_p^* - 4 u_*^2)^3 = (103 + 73\sqrt{2})(m_p^*)^3$; taking the norm over
+        $\Q(\sqrt{2})$ gives $A(m_p^*)^2 - 2 B(m_p^*)^2 = 2401\, P(m_p^*) = 0$, where $P$
+        is irreducible over $\Q$.
+        (Both pitchfork theorems and $P(m_p^*) = 0$ are formalized in
+        \texttt{Spatial5C2v.DualPitchfork}.)
+\end{enumerate}
+
+Unfolding $(m_1, m_2, m_5)$ into $(\mu, \eta) = (m_2/m_1, m_5/m_1)$ produces two nested
+cusp curves $\Gamma^+$ (tip at $(1, m_c)$) and $\Gamma^-$ (tip at $(1, m_p^*)$).
+In the restricted limit $m_5 \to 0^+$, the $\mathcal{D}^+$ equilibria along the $C_{2v}$
+axis of the regular tetrahedron $(1, 1, \mu, \mu)$ satisfy
+\[
+  \mu(z) = \frac{(h - z)\bigl((1/4 + (z-h)^2)^{-3/2} - 1\bigr)}
+                {(h + z)\bigl((1/4 + (z+h)^2)^{-3/2} - 1\bigr)},
+  \qquad h = \frac{1}{2\sqrt{2}},
+\]
+whose unique interior extremum $z^* \approx 0.160843466239$ gives the restricted cusp
+boundary $\mu_{\mathrm{crit}}^+ = 1/\mu(z^*) \approx 0.829467936256$ (and
+$1/\mu_{\mathrm{crit}}^+ \approx 1.205592110665$).
+
+\section{Certified Complete Enumeration, 220-Digit Arithmetic, and Lean 4}\label{sec:cert}
+
+\subsection{Certified complete 2D outward-rounded interval and Krawczyk enumeration}
+
+On the 7-variable Cartesian polynomial formulation $(x, y, z_1, z_2, c, d, \lambda)$
+(mixed volume bound $1644$), degenerate planar ($z_1 = z_2 = 0$) and zero-distance
+components prevent \texttt{pandsysroots} from closing its complex root count
+(\texttt{complete = false}, certifying roughly $682$--$942$ isolated complex balls out of
+$1644$). While every ball certified by \texttt{pandsysroots} proves \emph{existence} of
+a root, it does not by itself prove \emph{completeness} of the real count.
+
+To obtain a rigorous \emph{completeness proof} of the exact real count on
+$\mathcal{D}^+ \cup \mathcal{D}^-$, we implement an outward-rounded IEEE-754 interval
+branch-and-bound and 2D Krawczyk certifier directly on the reduced system
+$(F_1(u,v), F_2(u,v)) = (0,0)$ in \texttt{src/complete2d.rs}:
+\begin{itemize}
+  \item Every arithmetic operation uses IEEE-754 outward rounding via
+        \texttt{f64::next\_down} and \texttt{f64::next\_up}.
+  \item Every evaluation of $\phi(t) = t^{-2/3}$ on $[t_{\mathrm{lo}}, t_{\mathrm{hi}}]$
+        is verified algebraically via exact outward-rounded multiplications
+        $y_{\mathrm{lo}}^3 t_{\mathrm{hi}}^2 \le 1$ and
+        $1 \le y_{\mathrm{hi}}^3 t_{\mathrm{lo}}^2$ (zero trust in \texttt{libm::powf}).
+  \item Every subbox near $\partial \mathcal{D}^\pm$ is pruned using the exact analytic
+        collar inequalities proved in Theorem~\ref{thm:compactness}.
+  \item Every root box $B_i$ is certified for both \emph{existence} and \emph{local
+        uniqueness} by the 2D Krawczyk operator $K(B_i) \subset \operatorname{int}(B_i)$
+        with $\|I - Y \cdot DF(B_i)\|_\infty < 1$, together with certified Jacobian sign
+        $\operatorname{sgn}(\det DF)$ and pairwise disjointness $B_i \cap B_j = \emptyset$.
+\end{itemize}
+
+Table~\ref{tab:complete} summarizes all $10$ benchmarks: \texttt{complete2d} certifies
+\textbf{100\% real completeness} (\texttt{complete = true}) in $0.002$--$0.022$\,s per
+benchmark, reproducing the exact $(\mathcal{D}^+, \mathcal{D}^-)$ counts and Brouwer
+degree sums $(+1, -1)$ on every benchmark, while \texttt{pandsysroots v0.34.0}
+independently matches all $38$ isolated 3D solutions ($10/10$).
+Moreover, our 220-digit arbitrary-precision verifier (\texttt{verify\_200digits.py})
+independently certifies \emph{all $38$ configurations across all $10$ benchmarks}
+(including $(100,100,100,100,167)$ and $(100,100,100,100,168)$) to Cartesian 15-equation
+residual $\le 6.00 \times 10^{-217}$, as well as $|P(m_p^*)| \approx 3.0 \times 10^{-211}$.
+
+\begin{table}[ht]
+\centering
+\caption{Certified complete 2D outward-rounded interval/Krawczyk enumeration on all of
+$\mathcal{D}^+ \cup \mathcal{D}^-$ across $10$ benchmarks (\texttt{complete = true} on
+all $10/10$), with independent \texttt{pandsysroots v0.34.0} cross-check
+(\texttt{ps\_complete = false} due to planar $z_1=z_2=0$ loci; $10/10$ 3D root agreement)
+and 220-digit Cartesian verification.}
+\label{tab:complete}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Benchmark / Locus & Masses $(m_1,m_1,m_2,m_2,m_5)$ & 2D Time & Boxes & $N_{3D}^{\mathrm{lab}}$ ($O(3)$) & $(\mathcal{D}^+, \mathcal{D}^-)$ & Degs & Max 220d err \\
+\midrule
+6-root symmetric      & $(5,5,5,5,1)$           & 0.014s & 3{,}852 & \textbf{6} (4) & $(3,3)$ & $(+1,-1)$ & $2.0\times 10^{-218}$ \\
+6-root asymmetric     & $(20,20,19,19,1)$       & 0.022s & 7{,}264 & \textbf{6} (6) & $(3,3)$ & $(+1,-1)$ & $6.0\times 10^{-217}$ \\
+Equal masses          & $(1,1,1,1,1)$           & 0.003s & 1{,}546 & 4 (3)          & $(1,3)$ & $(+1,-1)$ & $3.0\times 10^{-219}$ \\
+Below $m_p^*$ ($1.67$)& $(100,100,100,100,167)$ & 0.012s & 1{,}916 & 4 (3)          & $(1,3)$ & $(+1,-1)$ & $2.0\times 10^{-217}$ \\
+Above $m_p^*$ ($1.68$)& $(100,100,100,100,168)$ & 0.008s & 1{,}794 & 2 (2)          & $(1,1)$ & $(+1,-1)$ & $2.0\times 10^{-217}$ \\
+HJ $m_5 = 2 m_1$      & $(1,1,1,1,2)$           & 0.002s & 1{,}110 & 2 (2)          & $(1,1)$ & $(+1,-1)$ & $2.0\times 10^{-219}$ \\
+HJ $m_1^2 = 2m_2 m_5$ & $(1,1,2,2,2)$           & 0.004s &   952   & 2 (2)          & $(1,1)$ & $(+1,-1)$ & $6.0\times 10^{-219}$ \\
+HJ $m_1 = 2 m_2$      & $(2,2,1,1,1)$           & 0.005s & 1{,}872 & 4 (4)          & $(1,3)$ & $(+1,-1)$ & $1.0\times 10^{-218}$ \\
+HJ $2m_2 = 2m_1+m_5$  & $(2,2,3,3,2)$           & 0.006s & 1{,}618 & 4 (4)          & $(1,3)$ & $(+1,-1)$ & $1.0\times 10^{-218}$ \\
+Edge $m_1=4m_5$       & $(4,4,1,1,1)$           & 0.008s & 2{,}986 & 4 (4)          & $(1,3)$ & $(+1,-1)$ & $6.3\times 10^{-218}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Labeled vs.\ unlabeled counts and Lean~4 verification scope}
+
+When $m_1 = m_2$ (as at $(5,5,5,5,1)$), exchanging $(u,v) \leftrightarrow (v,u)$ in
+$\mathcal{D}^+$ or $(u,v) \leftrightarrow (-v,-u)$ in $\mathcal{D}^-$ corresponds to a
+$90^\circ$ rotation around the $z$-axis combined with relabeling equal-mass bodies
+$\{q_1, q_2\} \leftrightarrow \{q_3, q_4\}$. Thus at $(5,5,5,5,1)$ the $6$ pairwise
+distinct \emph{labeled} $C_{2v}$ configurations represent $4$ unlabeled geometric shapes
+up to $O(3)$ and equal-mass permutation.
+By contrast, at asymmetric masses $(20,20,19,19,1)$, the pair $\{q_1, q_2\}$ is the
+unique pair of mass-$20$ bodies, so any $O(3)$ isometry combined with any mass-preserving
+permutation must preserve the normalized mutual distance $a = r_{12}$. Since all $6$
+values of $a = r_{12}$ at $(20,20,19,19,1)$ are strictly pairwise distinct, all $6$
+configurations are \emph{genuinely pairwise non-isometric} even modulo $O(3)$ and all
+mass-preserving permutations.
+
+Table~\ref{tab:scope} states transparently the exact scope of each verification layer.
+In particular, our Lean~\texttt{v4.36.0} (\texttt{Mathlib4}) development
+\texttt{Spatial5C2v} compiles with zero \texttt{sorry}, zero \texttt{native\_decide},
+and strictly standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\begin{table}[ht]
+\centering
+\caption{Verification architecture and exact scope of each certification layer.}
+\label{tab:scope}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{7.6cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
+\toprule
+Layer & Theorems / Claims Certified & Artifact / Module \\
+\midrule
+Lean 4.36.0 kernel (standard axioms only) &
+  Dziobek $\to$ Newton reconstruction (\texttt{dziobek\_\allowbreak to\_\allowbreak newtonian}),
+  \texttt{no\_\allowbreak zero\_\allowbreak height}, \textbf{automatic strict 3D realizability}
+  (\texttt{automatic\_\allowbreak strict\_\allowbreak 3D\_\allowbreak realizability},
+  \texttt{dziobek\_\allowbreak zero\_\allowbreak to\_\allowbreak newtonian}). &
+  \texttt{DziobekReduction.lean} \\
+\addlinespace[2pt]
+Lean 4.36.0 kernel &
+  \textbf{Global compactness} (\texttt{real\_\allowbreak zeros\_\allowbreak compact\_\allowbreak Dplus},
+  \texttt{real\_\allowbreak zeros\_\allowbreak compact\_\allowbreak Dminus}) for all $(m_1, m_2, m_5) \in \R_{>0}^3$;
+  all symmetry classes of all \textbf{31 finite complex collision subsets}. &
+  \texttt{CompactnessAndRays.lean} \\
+\addlinespace[2pt]
+Lean 4.36.0 kernel &
+  \textbf{Global straight-line boundary homotopies} $H_t^\pm \neq 0$ on
+  $\partial \Omega^\pm$, unique zeros and exact Jacobian determinants of $G^+$
+  ($+1$) and $G^-$ ($-3m_1 m_2 < 0$) for all $(m_1, m_2, m_5) \in \R_{>0}^3$. &
+  \texttt{DegreeHomotopy.lean} \\
+\addlinespace[2pt]
+Lean 4.36.0 kernel &
+  Exact pitchfork characterizations for $m_c$ and $m_p^*$ + exact degree-6 minimal
+  polynomial $P(m_p^*) = 0$ (\texttt{square\_\allowbreak pyramid\_\allowbreak minpoly\_\allowbreak root}). &
+  \texttt{DualPitchfork.lean} \\
+\addlinespace[2pt]
+Lean 4.36.0 kernel &
+  $6$ labeled $C_{2v}$ configurations ($4$ unlabeled $O(3)$ shapes) at $(5,5,5,5,1)$
+  and \textbf{$6$ genuinely non-isometric} configurations (modulo $O(3)$ + mass-preserving
+  permutations) at $(20,20,19,19,1)$. &
+  \texttt{SixRootsCertified.lean}, \texttt{AsymmetricSixRoots.lean} \\
+\addlinespace[2pt]
+Classical topology &
+  Homotopy invariance of Brouwer degree in $\R^2$ applied to the Lean-verified boundary
+  homotopies $H_t^\pm$ yields $\deg(F, \mathcal{D}^\pm, 0) = \pm 1$ and universal
+  existence ($\ge 2$ spatial $C_{2v}$ configurations). &
+  Theorem~\ref{thm:degrees} \\
+\addlinespace[2pt]
+Rust outward-rounded 2D interval + Krawczyk &
+  \textbf{Certified complete real enumeration} (\texttt{complete = true}) of exact
+  counts $(6,6,4,4,2,2,2,4,4,4)$ and degree sums $(+1,-1)$ on all $10$ benchmarks. &
+  \texttt{src/complete2d.rs} \\
+\addlinespace[2pt]
+\texttt{pandsysroots v0.34.0} &
+  Independent 7-variable Cartesian root cross-check ($10/10$ 3D root match;
+  \texttt{ps\_complete = false} reported transparently). &
+  \texttt{src/main.rs} \\
+\addlinespace[2pt]
+Python 220-digit + SymPy &
+  220-digit Cartesian 15-equation verification of all $38$ benchmark roots
+  ($\le 6 \times 10^{-217}$); $\Q$-irreducibility of $P(m)$ and exact $\Z[\mu]$
+  resultant for the $(1,1)$ homogeneous infinity branch. &
+  \texttt{verify\_200digits.py}, \texttt{verify\_infinity\_rays.py} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{10}
+
+\bibitem{AlbouyKaloshin2012}
+A.~Albouy and V.~Kaloshin,
+\emph{Finiteness of central configurations of five bodies in the plane},
+Annals of Mathematics \textbf{176} (2012), no.~1, 535--588.
+
+\bibitem{AlvarezRamirez2016}
+M.~\'{A}lvarez-Ram\'{i}rez, M.~Corbera, and J.~Llibre,
+\emph{On the central configurations in the spatial 5-body problem with four equal masses},
+Celestial Mechanics and Dynamical Astronomy \textbf{124} (2016), no.~4, 433--456.
+
+\bibitem{ChenTong2026}
+Z.~Chen and Z.~Tong,
+\emph{Finiteness of planar central configurations of five bodies for all positive masses: On Smale's sixth problem},
+arXiv:2610.16107 (2026).
+
+\bibitem{Dziobek1900}
+O.~Dziobek,
+\emph{Ueber einen merkwuerdigen Fall des Vielkoerperproblems},
+Astronomische Nachrichten \textbf{152} (1900), 33--46.
+
+\bibitem{HamptonJensen2011}
+M.~Hampton and A.~Jensen,
+\emph{Finiteness of spatial central configurations in the five-body problem},
+Celestial Mechanics and Dynamical Astronomy \textbf{109} (2011), 321--332.
+
+\bibitem{HamptonMoeckel2006}
+M.~Hampton and R.~Moeckel,
+\emph{Finiteness of relative equilibria of the four-body problem},
+Inventiones Mathematicae \textbf{163} (2006), 289--312.
+
+\bibitem{LeeSantoprete2009}
+T.-L.~Lee and M.~Santoprete,
+\emph{Central configurations of the five-body problem with equal masses},
+Celestial Mechanics and Dynamical Astronomy \textbf{104} (2009), 369--381.
+
+\bibitem{LiuLiu2026}
+K.~Liu and Y.~Liu,
+\emph{Finiteness of planar central configurations of five bodies with positive masses},
+arXiv:2610.28168 (2026).
+
+\bibitem{MoczuradZgliczynski2020}
+M.~Moczurad and P.~Zgliczy\'{n}ski,
+\emph{Central configurations in spatial $n$-body problem for $n=5,6$ with equal masses},
+Celestial Mechanics and Dynamical Astronomy \textbf{132} (2020), Article~56.
+
+\bibitem{MoczuradZgliczynski2026}
+M.~Moczurad and P.~Zgliczy\'{n}ski,
+\emph{Central configurations with unequal masses: finiteness in several exceptional cases of five bodies},
+arXiv:2601.01165 (2026).
+
+\bibitem{Smale1998}
+S.~Smale,
+\emph{Mathematical problems for the next century},
+The Mathematical Intelligencer \textbf{20} (1998), 7--15.
+
+\end{thebibliography}
+
+\end{document}

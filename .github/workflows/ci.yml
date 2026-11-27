@@ -1,0 +1,85 @@
+name: Verify Spatial 5-Body C2v Theorem v2 (Lean 4.36.0 + Complete 2D Interval/Krawczyk + pandsysroots 0.34.0 + 220-digit Python)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lean-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib4 cache and build Spatial5C2v
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build Spatial5C2v
+      - name: Audit Lean axioms (no sorryAx, no native_decide)
+        working-directory: lean
+        run: |
+          cat <<'EOF' > Audit.lean
+          import Spatial5C2v
+          #print axioms Spatial5C2v.dziobek_to_newtonian
+          #print axioms Spatial5C2v.automatic_strict_3D_realizability
+          #print axioms Spatial5C2v.dziobek_zero_to_newtonian
+          #print axioms Spatial5C2v.no_zero_height
+          #print axioms Spatial5C2v.real_zeros_compact_Dplus
+          #print axioms Spatial5C2v.real_zeros_compact_Dminus
+          #print axioms Spatial5C2v.homotopy_Dplus_boundary_nonzero
+          #print axioms Spatial5C2v.model_Dplus_unique_zero
+          #print axioms Spatial5C2v.homotopy_Dminus_boundary_nonzero
+          #print axioms Spatial5C2v.model_Dminus_unique_zero
+          #print axioms Spatial5C2v.denom_ae_implies_b_and_excludes_cd
+          #print axioms Spatial5C2v.denom_cd_excludes_abe
+          #print axioms Spatial5C2v.complex_ray_ce_impossible
+          #print axioms Spatial5C2v.complex_ray_cd_det_pos
+          #print axioms Spatial5C2v.complex_ray_ad_locus_and_expansion
+          #print axioms Spatial5C2v.complex_ray_abe_impossible
+          #print axioms Spatial5C2v.complex_ray_abc_impossible
+          #print axioms Spatial5C2v.reg_tet_pitchfork_iff
+          #print axioms Spatial5C2v.square_pyramid_pitchfork_exact
+          #print axioms Spatial5C2v.square_pyramid_minpoly_root
+          #print axioms Spatial5C2v.six_distinct_3D_C2v_central_configurations
+          #print axioms Spatial5C2v.six_asymmetric_nonisometric_3D_C2v_central_configurations
+          EOF
+          OUT=$(lake env lean Audit.lean)
+          echo "$OUT"
+          if echo "$OUT" | grep -E "sorryAx|Lean.ofReduceBool|Lean.trustCompiler"; then
+            echo "UNEXPECTED AXIOM FOUND!"
+            exit 1
+          fi
+          rm -f Audit.lean
+
+  rust-complete2d-and-pandsysroots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run certified complete 2D interval + pandsysroots v0.34.0 verification
+        run: |
+          OUT=$(cargo run --release)
+          echo "$OUT"
+          echo "$OUT" | grep -q "ALL 10 BENCHMARKS 2D-COMPLETE:   true"
+          echo "$OUT" | grep -q "ALL 10 BENCHMARKS EXACT COUNTS:  true"
+          echo "$OUT" | grep -q "ALL 10 BENCHMARKS BROUWER DEGS:  true"
+          echo "$OUT" | grep -q "ALL 10 PANDSYSROOTS CROSS-CHECK: true"
+
+  python-220digit-and-sympy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run 220-digit Cartesian 15-equation verification (all 10 benchmarks)
+        run: python3 verify_200digits.py
+      - name: Run symbolic resultant & irreducibility checks (SymPy)
+        run: |
+          pip install --quiet sympy
+          python3 scripts/verify_infinity_rays.py
