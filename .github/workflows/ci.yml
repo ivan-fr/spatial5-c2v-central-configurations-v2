@@ -43,10 +43,27 @@ jobs:
           #print axioms Spatial5C2v.complex_ray_abe_impossible
           #print axioms Spatial5C2v.complex_ray_abc_impossible
           #print axioms Spatial5C2v.reg_tet_pitchfork_iff
+          #print axioms Spatial5C2v.regTet_branch_is_zero
+          #print axioms Spatial5C2v.hasDerivAt_regTet_antisymMode
+          #print axioms Spatial5C2v.hasDerivAt_regTetEig
+          #print axioms Spatial5C2v.hasDerivAt_regTet_unnormEig_at_mc
+          #print axioms Spatial5C2v.regTet_pitchfork_transverse
           #print axioms Spatial5C2v.square_pyramid_pitchfork_exact
           #print axioms Spatial5C2v.square_pyramid_minpoly_root
+          #print axioms Spatial5C2v.e_sq_sq_spec
+          #print axioms Spatial5C2v.sqPyr_branch_is_zero
+          #print axioms Spatial5C2v.hasDerivAt_sqPyr_antisymMode
+          #print axioms Spatial5C2v.hasDerivAt_sqPyrEig
+          #print axioms Spatial5C2v.sqPyr_pitchfork_transverse
           #print axioms Spatial5C2v.six_distinct_3D_C2v_central_configurations
           #print axioms Spatial5C2v.six_asymmetric_nonisometric_3D_C2v_central_configurations
+          #print axioms Spatial5C2v.lagrange_inertia_identity
+          #print axioms Spatial5C2v.virial_identity_3D
+          #print axioms Spatial5C2v.raw_15D_iff_reduced_5eq
+          #print axioms Spatial5C2v.c2v_to_raw_15D_central_config
+          #print axioms Spatial5C2v.dziobek_zero_to_raw_15D
+          #print axioms Spatial5C2v.six_asymmetric_raw_15D_central_configurations
+          #print axioms Spatial5C2v.six_symmetric_raw_15D_central_configurations
           EOF
           OUT=$(lake env lean Audit.lean)
           echo "$OUT"

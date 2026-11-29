@@ -4,3 +4,4 @@ import Spatial5C2v.DegreeHomotopy
 import Spatial5C2v.DualPitchfork
 import Spatial5C2v.SixRootsCertified
 import Spatial5C2v.AsymmetricSixRoots
+import Spatial5C2v.NewtonBridge15D
