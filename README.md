@@ -47,4 +47,4 @@ python3 scripts/verify_infinity_rays.py
 
 ## Author
 
-Ivan Besevic (`ivan.besevic@edu.esiee-it.fr`), ESIEE-IT, France.
+Ivan Bešević (`b.ivan.fr@gmail.com`), *Independent Researcher* (ORCID: [`0009-0004-4124-1465`](https://orcid.org/0009-0004-4124-1465)).
