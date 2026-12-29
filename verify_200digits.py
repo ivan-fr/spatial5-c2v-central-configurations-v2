@@ -3,7 +3,8 @@
 Independent 220-digit arbitrary-precision verification (using Python stdlib decimal.Decimal) of:
   1. ALL 10 benchmark mass vectors (all 38 strictly 3D C2v configurations across count regimes
      2, 4, 6 — including symmetric (5,5,5,5,1), asymmetric (20,20,19,19,1), the 1.67 -> 1.68
-     transition across m_p*, and all Hampton-Jensen exceptional curves intersecting C2v),
+     transition across m_p*, and the four represented Hampton-Jensen exceptional curves
+     m5 = 2*m1, m1^2 = 2*m2*m5, m1 = 2*m2, and 2*m2 = 2*m1 + m5),
      checking ALL 15 Cartesian Newtonian force-balance equations to < 1e-190,
      strict 3D realizability (4c^2 > a^2 and 4d^2 > b^2), and Brouwer degree sums (+1, -1).
   2. Exact closed-form dual pitchfork thresholds m_c and m_p*, including the degree-6

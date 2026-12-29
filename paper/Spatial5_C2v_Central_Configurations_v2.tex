@@ -30,7 +30,7 @@ Dual Pitchfork Thresholds, and Certified Complete Verification}
 \author{Ivan Be\v{s}evi\'{c}}
 \address{Independent Researcher}
 \email{b.ivan.fr@gmail.com}
-\date{December 28, 2026}
+\date{December 29, 2026}
 
 \begin{document}
 
@@ -60,8 +60,10 @@ exceptional hypersurfaces $m_1^2 = 2 m_2 m_5$ and $2 m_2 = 2 m_1 + m_5$ and all
 nonlinear valuation subcases), together with algebraic elimination of all non-homogeneous
 infinity rays, the degenerate homogeneous line $m_1 u + m_2 v = 0$, and the real
 cube-root branch of homogeneous infinity rays via an exact $\Z[\mu]$ resultant.
-Fourth, along $m_1 = m_2 = 1$, we derive the closed-form square-pyramid pitchfork
-threshold
+Fourth, along $m_1 = m_2 = 1$, we obtain the exact closed-form value and minimal
+polynomial of the square-pyramid pitchfork threshold (previously reported numerically
+at the reciprocal ratio $1/m_p^* \approx 0.596236$ by \'{A}lvarez-Ram\'{i}rez,
+Corbera, and Llibre),
 \[
   m_p^* \;=\; \frac{4 u_*^2}{3 - (\sqrt{2}+1) e_*^2} \;\approx\; 1.677188796521,
   \qquad u_*^2 = \frac{9 - 4\sqrt{2}}{7}, \quad
@@ -75,8 +77,9 @@ Fifth, using a certified complete 2D outward-rounded interval branch-and-bound a
 Krawczyk certifier coupled with our proved boundary collars (independently cross-checked
 by \texttt{pandsysroots v0.34.0} and 220-digit Cartesian verification to $< 6\times 10^{-217}$),
 we certify \emph{exact complete counts} across $10$ benchmark mass vectors covering all
-three count regimes ($2$, $4$, and $6$) and all Hampton--Jensen exceptional curves
-intersecting $C_{2v}$.
+three count regimes ($2$, $4$, and $6$) and four Hampton--Jensen exceptional curves
+intersecting $C_{2v}$ ($m_5 = 2 m_1$, $m_1^2 = 2 m_2 m_5$, $m_1 = 2 m_2$, and
+$2 m_2 = 2 m_1 + m_5$).
 Finally, we provide a Lean~\texttt{v4.36.0} (\texttt{Mathlib4}) formalization---zero
 \texttt{sorry}, zero \texttt{native\_decide}, standard axioms
 \texttt{[propext, Classical.choice, Quot.sound]}---certifying the Dziobek-to-Newton
@@ -179,7 +182,9 @@ equals $\lambda = M$.
           m_c = \frac{81}{512 - 84\sqrt{6}} = \frac{10368 + 1701\sqrt{6}}{54952}
           \approx 0.264495961066,
         \]
-        and the square-pyramid threshold
+        and the square-pyramid threshold (previously located numerically at its
+        reciprocal $1/m_p^* \approx 0.596236$ in~\cite[Section~7]{AlvarezRamirez2016};
+        our contribution is the exact value and its minimal polynomial)
         \[
           m_p^* = \frac{4 u_*^2}{3 - (\sqrt{2}+1) e_*^2} \approx 1.677188796521,
           \qquad u_*^2 = \frac{9 - 4\sqrt{2}}{7}, \quad
@@ -193,8 +198,10 @@ equals $\lambda = M$.
   \item \textbf{Certified complete benchmark enumeration and Lean~4 formalization.}
         An outward-rounded 2D interval branch-and-bound and Krawczyk certifier proves
         exact complete counts across $10$ benchmark mass triples (including the
-        $m_5 = 1.67 \to 1.68$ transition bracketing $m_p^*$ and all Hampton--Jensen loci
-        intersecting $C_{2v}$), independently cross-checked by \texttt{pandsysroots v0.34.0}
+        $m_5 = 1.67 \to 1.68$ transition bracketing $m_p^*$ and the four represented
+        Hampton--Jensen exceptional loci $m_5 = 2 m_1$, $m_1^2 = 2 m_2 m_5$,
+        $m_1 = 2 m_2$, and $2 m_2 = 2 m_1 + m_5$), independently cross-checked by
+        \texttt{pandsysroots v0.34.0}
         and 220-digit Cartesian verification.
         In Lean~\texttt{v4.36.0}, we formally certify---with zero \texttt{sorry}, zero
         \texttt{native\_decide}, and standard axioms only---both six labeled $C_{2v}$
@@ -649,6 +656,10 @@ two exact symmetric branches exist for all $m_5 > 0$:
         which vanishes if and only if $m_5 = m_p^* := 4 u_*^2 / (3 - (\sqrt{2}+1) e_*^2)
         \approx 1.677188796521$ and changes sign strictly across $m_p^*$ (creating two
         $C_{2v}$ deformed triangular bipyramids for $m_5 < m_p^*$).
+        This square-pyramid branch point was already reported numerically in
+        \cite[Section~7]{AlvarezRamirez2016} at the reciprocal mass ratio
+        $1/m_p^* \approx 0.596235797708$; our contribution here is the exact
+        closed-form value $m_p^*$ and its $\Q$-irreducible minimal polynomial.
         Cubing $3 m_p^* - 4 u_*^2 = (\sqrt{2}+1) e_*^2 m_p^*$ gives
         $32(3 m_p^* - 4 u_*^2)^3 = (103 + 73\sqrt{2})(m_p^*)^3$; taking the norm over
         $\Q(\sqrt{2})$ gives $A(m_p^*)^2 - 2 B(m_p^*)^2 = 2401\, P(m_p^*) = 0$, where $P$
