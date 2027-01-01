@@ -1,8 +1,14 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Topology.MetricSpace.Contracting
-import Spatial5C2v.DziobekReduction
-import Spatial5C2v.DualPitchfork
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Topology.MetricSpace.Contracting
+public import Spatial5C2v.DziobekReduction
+public import Spatial5C2v.DualPitchfork
+
+public section
 
 /-!
 # Machine-Checked Certification of Six Labeled Strictly 3D $C_{2v}$ 5-Body CCs at `(5, 5, 5, 5, 1)`
@@ -72,7 +78,7 @@ noncomputable def F2_5 (u v : ℝ) : ℝ :=
   2 * u * (phi (1 + 10 * u * (u + v)) + phi (1 + 10 * v * (u + v)) - phi (1 - u * v))
 
 /-- Analytical partial derivatives of `(F1_5, F2_5)`. -/
-noncomputable def dphi (t : ℝ) : ℝ := -(2 : ℝ) / 3 * phi t / t
+@[expose] noncomputable def dphi (t : ℝ) : ℝ := -(2 : ℝ) / 3 * phi t / t
 
 noncomputable def J11_5 (u v : ℝ) : ℝ :=
   let ta := 1 - u ^ 2; let te := 1 - u * v
@@ -303,7 +309,7 @@ noncomputable def root2_sq_pyr : DziobekSol 5 5 1 := by
 /-! ## Section 4: Generic 2D Banach Contraction Certifier (via 1D MVT + `ContractingWith`) -/
 
 /-- Closed box `B(u0, v0, r) = [u0 - r, u0 + r] × [v0 - r, v0 + r] ⊆ ℝ × ℝ`. -/
-def Box (u0 v0 r : ℝ) : Set (ℝ × ℝ) :=
+@[expose] def Box (u0 v0 r : ℝ) : Set (ℝ × ℝ) :=
   Set.Icc (u0 - r) (u0 + r) ×ˢ Set.Icc (v0 - r) (v0 + r)
 
 lemma box_isClosed (u0 v0 r : ℝ) : IsClosed (Box u0 v0 r) :=
@@ -1011,6 +1017,7 @@ theorem six_distinct_3D_C2v_central_configurations :
   have ⟨hr2u1, hr2u2, _⟩ := root2_u_bounds
   refine ⟨cfgs, ?_⟩
   intro i j hij
+  simp only [cfgs, dziobek_to_newtonian_a]
   apply ha_ne_of_u_ne (sols i) (sols j)
   fin_cases i <;> fin_cases j
   all_goals first

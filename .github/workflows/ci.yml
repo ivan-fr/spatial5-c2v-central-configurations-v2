@@ -15,11 +15,16 @@ jobs:
         run: |
           curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
-      - name: Fetch Mathlib4 cache and build Spatial5C2v
+      - name: Fetch Mathlib4 cache and build Spatial5C2v, Challenge, and Solution
         working-directory: lean
         run: |
           lake exe cache get
-          lake build Spatial5C2v
+          lake build Spatial5C2v Challenge Solution
+      - name: Run Palomar Comparator verification
+        working-directory: lean
+        run: |
+          sudo apt-get update && sudo apt-get install -y bubblewrap
+          lake comparator --config comparator.json
       - name: Audit Lean axioms (no sorryAx, no native_decide)
         working-directory: lean
         run: |

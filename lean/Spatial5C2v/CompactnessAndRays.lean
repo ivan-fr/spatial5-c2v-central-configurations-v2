@@ -1,10 +1,14 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Complex.Basic
-import Mathlib.Topology.Compactness.Compact
-import Mathlib.Topology.Order.Compact
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Topology.Order.Compact
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Tactic
-import Spatial5C2v.DziobekReduction
+public import Spatial5C2v.DziobekReduction
+
+public section
 
 /-!
 # Global Universal Real Compactness & Complete 31-Subset Finite Complex Collision-Ray Elimination
@@ -655,11 +659,11 @@ theorem outer_Dplus_v_collar {m1 m2 m5 u v : ℝ}
   linarith
 
 /-- Explicit `D⁻` collision collar cutoffs `tcMin`, `tdMin`, `uMaxMinus`, `vMinMinus`. -/
-noncomputable def tcMin (m1 m2 m5 : ℝ) : ℝ :=
+@[expose] noncomputable def tcMin (m1 m2 m5 : ℝ) : ℝ :=
   let δu := axisDeltaU m1 m2 m5
   min (1 / 2) (1 / ((2 * m2 + m1) / (m1 * δu) + 1) ^ 2)
 
-noncomputable def tdMin (m1 m2 m5 : ℝ) : ℝ :=
+@[expose] noncomputable def tdMin (m1 m2 m5 : ℝ) : ℝ :=
   let δv := axisDeltaV m1 m2 m5
   min (1 / 2) (1 / ((2 * m1 + m2) / (m2 * δv) + 1) ^ 2)
 

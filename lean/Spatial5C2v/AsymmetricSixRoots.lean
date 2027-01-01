@@ -1,8 +1,14 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Topology.MetricSpace.Contracting
-import Spatial5C2v.DziobekReduction
-import Spatial5C2v.SixRootsCertified
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Topology.MetricSpace.Contracting
+public import Spatial5C2v.DziobekReduction
+public import Spatial5C2v.SixRootsCertified
+
+public section
 
 /-!
 # Machine-Checked Certification of Six Genuinely Non-Isometric Strictly 3D $C_{2v}$ CCs at `(20, 20, 19, 19, 1)`
@@ -464,7 +470,7 @@ theorem exists_asym_root1_Dp :
     rw [hc_eq, hd_eq]; linarith
   let cfg := dziobek_zero_to_newtonian (by norm_num) (by norm_num) (by norm_num) hdom_uv hF1' hF2'
   have ha3 : cfg.a ^ 3 * (1 - u ^ 2) = 1 := by
-    dsimp only [cfg, dziobek_zero_to_newtonian, dziobek_to_newtonian]
+    simp only [cfg, dziobek_zero_to_newtonian_a]
     have ha2 : Real.sqrt (phi (1 - u ^ 2)) ^ 2 = phi (1 - u ^ 2) := Real.sq_sqrt (le_of_lt (phi_pos hta))
     have ha_pos : 0 < Real.sqrt (phi (1 - u ^ 2)) := Real.sqrt_pos.mpr (phi_pos hta)
     have h6 : (Real.sqrt (phi (1 - u ^ 2)) ^ 3 * (1 - u ^ 2)) ^ 2 = 1 := by
@@ -655,7 +661,7 @@ theorem exists_asym_root2_Dm :
     rw [hc_eq, hd_eq]; linarith
   let cfg := dziobek_zero_to_newtonian (by norm_num) (by norm_num) (by norm_num) hdom_uv hF1' hF2'
   have ha3 : cfg.a ^ 3 * (1 - u ^ 2) = 1 := by
-    dsimp only [cfg, dziobek_zero_to_newtonian, dziobek_to_newtonian]
+    simp only [cfg, dziobek_zero_to_newtonian_a]
     have ha2 : Real.sqrt (phi (1 - u ^ 2)) ^ 2 = phi (1 - u ^ 2) := Real.sq_sqrt (le_of_lt (phi_pos hta))
     have ha_pos : 0 < Real.sqrt (phi (1 - u ^ 2)) := Real.sqrt_pos.mpr (phi_pos hta)
     have h6 : (Real.sqrt (phi (1 - u ^ 2)) ^ 3 * (1 - u ^ 2)) ^ 2 = 1 := by
@@ -846,7 +852,7 @@ theorem exists_asym_root3_Dp :
     rw [hc_eq, hd_eq]; linarith
   let cfg := dziobek_zero_to_newtonian (by norm_num) (by norm_num) (by norm_num) hdom_uv hF1' hF2'
   have ha3 : cfg.a ^ 3 * (1 - u ^ 2) = 1 := by
-    dsimp only [cfg, dziobek_zero_to_newtonian, dziobek_to_newtonian]
+    simp only [cfg, dziobek_zero_to_newtonian_a]
     have ha2 : Real.sqrt (phi (1 - u ^ 2)) ^ 2 = phi (1 - u ^ 2) := Real.sq_sqrt (le_of_lt (phi_pos hta))
     have ha_pos : 0 < Real.sqrt (phi (1 - u ^ 2)) := Real.sqrt_pos.mpr (phi_pos hta)
     have h6 : (Real.sqrt (phi (1 - u ^ 2)) ^ 3 * (1 - u ^ 2)) ^ 2 = 1 := by
@@ -1037,7 +1043,7 @@ theorem exists_asym_root4_Dm :
     rw [hc_eq, hd_eq]; linarith
   let cfg := dziobek_zero_to_newtonian (by norm_num) (by norm_num) (by norm_num) hdom_uv hF1' hF2'
   have ha3 : cfg.a ^ 3 * (1 - u ^ 2) = 1 := by
-    dsimp only [cfg, dziobek_zero_to_newtonian, dziobek_to_newtonian]
+    simp only [cfg, dziobek_zero_to_newtonian_a]
     have ha2 : Real.sqrt (phi (1 - u ^ 2)) ^ 2 = phi (1 - u ^ 2) := Real.sq_sqrt (le_of_lt (phi_pos hta))
     have ha_pos : 0 < Real.sqrt (phi (1 - u ^ 2)) := Real.sqrt_pos.mpr (phi_pos hta)
     have h6 : (Real.sqrt (phi (1 - u ^ 2)) ^ 3 * (1 - u ^ 2)) ^ 2 = 1 := by
@@ -1228,7 +1234,7 @@ theorem exists_asym_root5_Dp :
     rw [hc_eq, hd_eq]; linarith
   let cfg := dziobek_zero_to_newtonian (by norm_num) (by norm_num) (by norm_num) hdom_uv hF1' hF2'
   have ha3 : cfg.a ^ 3 * (1 - u ^ 2) = 1 := by
-    dsimp only [cfg, dziobek_zero_to_newtonian, dziobek_to_newtonian]
+    simp only [cfg, dziobek_zero_to_newtonian_a]
     have ha2 : Real.sqrt (phi (1 - u ^ 2)) ^ 2 = phi (1 - u ^ 2) := Real.sq_sqrt (le_of_lt (phi_pos hta))
     have ha_pos : 0 < Real.sqrt (phi (1 - u ^ 2)) := Real.sqrt_pos.mpr (phi_pos hta)
     have h6 : (Real.sqrt (phi (1 - u ^ 2)) ^ 3 * (1 - u ^ 2)) ^ 2 = 1 := by
@@ -1419,7 +1425,7 @@ theorem exists_asym_root6_Dm :
     rw [hc_eq, hd_eq]; linarith
   let cfg := dziobek_zero_to_newtonian (by norm_num) (by norm_num) (by norm_num) hdom_uv hF1' hF2'
   have ha3 : cfg.a ^ 3 * (1 - u ^ 2) = 1 := by
-    dsimp only [cfg, dziobek_zero_to_newtonian, dziobek_to_newtonian]
+    simp only [cfg, dziobek_zero_to_newtonian_a]
     have ha2 : Real.sqrt (phi (1 - u ^ 2)) ^ 2 = phi (1 - u ^ 2) := Real.sq_sqrt (le_of_lt (phi_pos hta))
     have ha_pos : 0 < Real.sqrt (phi (1 - u ^ 2)) := Real.sqrt_pos.mpr (phi_pos hta)
     have h6 : (Real.sqrt (phi (1 - u ^ 2)) ^ 3 * (1 - u ^ 2)) ^ 2 = 1 := by

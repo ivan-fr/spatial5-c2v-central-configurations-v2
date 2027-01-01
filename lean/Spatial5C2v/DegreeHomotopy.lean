@@ -1,7 +1,11 @@
-import Mathlib.Data.Real.Basic
+module
+
+public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
-import Spatial5C2v.DziobekReduction
-import Spatial5C2v.CompactnessAndRays
+public import Spatial5C2v.DziobekReduction
+public import Spatial5C2v.CompactnessAndRays
+
+public section
 
 /-!
 # Analytical Straight-Line Boundary Homotopies for Brouwer Degrees (`deg = +1` on `D⁺`, `-1` on `D⁻`)

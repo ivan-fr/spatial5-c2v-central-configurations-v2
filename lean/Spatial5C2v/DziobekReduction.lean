@@ -1,7 +1,11 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Real.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic
+
+public section
 
 /-!
 # Exact Dziobek Reduction & Automatic Strict 3D Realizability for $C_{2v}$ Spatial 5-Body CCs
@@ -29,7 +33,7 @@ We prove:
 namespace Spatial5C2v
 
 /-- Auxiliary real power `phi(t) = t^(-2/3)` for `t > 0`. -/
-noncomputable def phi (t : ℝ) : ℝ := t ^ (-(2 : ℝ) / 3)
+@[expose] noncomputable def phi (t : ℝ) : ℝ := t ^ (-(2 : ℝ) / 3)
 
 lemma phi_pos {t : ℝ} (ht : 0 < t) : 0 < phi t :=
   Real.rpow_pos_of_pos ht _
@@ -91,14 +95,14 @@ lemma sq_eq_phi_of_cube_mul {r t : ℝ} (hr : 0 < r) (ht : 0 < t) (h : r ^ 3 * t
   exact eq_of_cube_eq (sq_pos_of_pos hr) (phi_pos ht) hcub
 
 /-- The reduced 2-variable Dziobek functions `F1, F2` for arbitrary positive masses `(m1, m2, m5)`. -/
-noncomputable def F1 (m1 m2 m5 u v : ℝ) : ℝ :=
+@[expose] noncomputable def F1 (m1 m2 m5 u v : ℝ) : ℝ :=
   let a2 := phi (1 - u ^ 2)
   let e2 := phi (1 - u * v)
   let c2 := phi (1 + (2 * m1 * u ^ 2 + 2 * m2 * u * v) / m5)
   let d2 := phi (1 + (2 * m1 * u * v + 2 * m2 * v ^ 2) / m5)
   m1 * u * (4 * c2 - a2) + 2 * m2 * v * (c2 + d2 - e2)
 
-noncomputable def F2 (m1 m2 m5 u v : ℝ) : ℝ :=
+@[expose] noncomputable def F2 (m1 m2 m5 u v : ℝ) : ℝ :=
   let b2 := phi (1 - v ^ 2)
   let e2 := phi (1 - u * v)
   let c2 := phi (1 + (2 * m1 * u ^ 2 + 2 * m2 * u * v) / m5)
@@ -106,12 +110,12 @@ noncomputable def F2 (m1 m2 m5 u v : ℝ) : ℝ :=
   m2 * v * (4 * d2 - b2) + 2 * m1 * u * (c2 + d2 - e2)
 
 /-- Open domain `D⁺ = (0, 1) × (0, 1)` (convex-interior `(4,1)` type: `z1 * z2 < 0`). -/
-def Dplus : Set (ℝ × ℝ) :=
+@[expose] def Dplus : Set (ℝ × ℝ) :=
   {p | 0 < p.1 ∧ p.1 < 1 ∧ 0 < p.2 ∧ p.2 < 1}
 
 /-- Open domain `D⁻ = {(u, v) ∈ (0, 1) × (-1, 0) : t_c > 0, t_d > 0}`
     (pyramidal/bipyramidal `(3,2)` type: `z1 * z2 > 0`). -/
-def Dminus (m1 m2 m5 : ℝ) : Set (ℝ × ℝ) :=
+@[expose] def Dminus (m1 m2 m5 : ℝ) : Set (ℝ × ℝ) :=
   {p | 0 < p.1 ∧ p.1 < 1 ∧ -1 < p.2 ∧ p.2 < 0 ∧
        0 < m5 + 2 * m1 * p.1 ^ 2 + 2 * m2 * p.1 * p.2 ∧
        0 < m5 + 2 * m1 * p.1 * p.2 + 2 * m2 * p.2 ^ 2}
@@ -306,8 +310,21 @@ theorem automatic_strict_3D_realizability {m1 m2 m5 u v : ℝ}
         simpa [phi_one] using phi_antitone_le htd htd_le1
     have hcde_pos : 0 < c2 + d2 - e2 := by rcases hmax_ge1 with h | h <;> linarith
     have hm1u : 0 < m1 * u := mul_pos hm1 hu0
-    have hm2v : 0 < -m2 * v := by nlinarith
-    exact ⟨by nlinarith only [hF1, hm1u, hm2v, hcde_pos], by nlinarith only [hF2, hm1u, hm2v, hcde_pos]⟩
+    have hm2v : 0 < -(m2 * v) := neg_pos.mpr (mul_neg_of_pos_of_neg hm2 hv0)
+    have hprod1 : 0 < m1 * u * (4 * c2 - a2) := by
+      have heq : m1 * u * (4 * c2 - a2) = 2 * (-(m2 * v)) * (c2 + d2 - e2) := by
+        rw [eq_neg_of_add_eq_zero_left hF1]; ring
+      rw [heq]; positivity
+    have hprod2 : 0 < (-(m2 * v)) * (4 * d2 - b2) := by
+      have heq : (-(m2 * v)) * (4 * d2 - b2) = 2 * (m1 * u) * (c2 + d2 - e2) := by
+        have h := eq_neg_of_add_eq_zero_left hF2
+        calc -(m2 * v) * (4 * d2 - b2) = -(m2 * v * (4 * d2 - b2)) := by ring
+          _ = -(-(2 * m1 * u * (c2 + d2 - e2))) := by rw [h]
+          _ = 2 * (m1 * u) * (c2 + d2 - e2) := by ring
+      rw [heq]; positivity
+    have h1 : 0 < 4 * c2 - a2 := pos_of_mul_pos_right hprod1 (le_of_lt hm1u)
+    have h2 : 0 < 4 * d2 - b2 := pos_of_mul_pos_right hprod2 (le_of_lt hm2v)
+    exact ⟨sub_pos.mp h1, sub_pos.mp h2⟩
 
 /-- Every strictly 3D Dziobek solution `DziobekSol m1 m2 m5` constructs an exact
     strictly 3D Newtonian 5-body central configuration `C2vCentralConfig m1 m2 m5`
@@ -450,6 +467,11 @@ noncomputable def dziobek_to_newtonian {m1 m2 m5 : ℝ}
         rw [h1, h2, he3, hd3]
         linear_combination s.v * z2 * hw_bal - 2 * s.v * hz_bal }
 
+@[simp] lemma dziobek_to_newtonian_a {m1 m2 m5 : ℝ}
+    (hm1 : 0 < m1) (hm2 : 0 < m2) (hm5 : 0 < m5) (s : DziobekSol m1 m2 m5) :
+    (dziobek_to_newtonian hm1 hm2 hm5 s).a = s.a := by
+  unfold dziobek_to_newtonian; rfl
+
 /-- Direct bridge: ANY zero `(u, v) ∈ D⁺ ∪ D⁻` of `(F1, F2)` yields a strictly 3D
     Newtonian 5-body central configuration `C2vCentralConfig m1 m2 m5` (without requiring
     `4c² > a²` or `4d² > b²` as hypotheses, since they follow automatically!). -/
@@ -516,6 +538,13 @@ noncomputable def dziobek_zero_to_newtonian {m1 m2 m5 u v : ℝ}
       h_z1_pos := by rw [ha2, hc2]; exact hz1
       h_z2_pos := by rw [hb2, hd2]; exact hz2 }
   exact dziobek_to_newtonian hm1 hm2 hm5 sol
+
+@[simp] lemma dziobek_zero_to_newtonian_a {m1 m2 m5 u v : ℝ}
+    (hm1 : 0 < m1) (hm2 : 0 < m2) (hm5 : 0 < m5)
+    (hdom : (u, v) ∈ Dplus ∨ (u, v) ∈ Dminus m1 m2 m5)
+    (hF1 : F1 m1 m2 m5 u v = 0) (hF2 : F2 m1 m2 m5 u v = 0) :
+    (dziobek_zero_to_newtonian hm1 hm2 hm5 hdom hF1 hF2).a = Real.sqrt (phi (1 - u ^ 2)) := by
+  unfold dziobek_zero_to_newtonian; exact dziobek_to_newtonian_a hm1 hm2 hm5 _
 
 /-- No strictly 3D $C_{2v}$ central configuration can have `z1 = 0` or `z2 = 0`
     for any positive masses `(m1, m1, m2, m2, m5)`. -/

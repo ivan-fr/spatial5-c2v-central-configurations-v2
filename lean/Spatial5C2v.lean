@@ -1,7 +1,9 @@
-import Spatial5C2v.DziobekReduction
-import Spatial5C2v.CompactnessAndRays
-import Spatial5C2v.DegreeHomotopy
-import Spatial5C2v.DualPitchfork
-import Spatial5C2v.SixRootsCertified
-import Spatial5C2v.AsymmetricSixRoots
-import Spatial5C2v.NewtonBridge15D
+module
+
+public import Spatial5C2v.DziobekReduction
+public import Spatial5C2v.CompactnessAndRays
+public import Spatial5C2v.DegreeHomotopy
+public import Spatial5C2v.DualPitchfork
+public import Spatial5C2v.SixRootsCertified
+public import Spatial5C2v.AsymmetricSixRoots
+public import Spatial5C2v.NewtonBridge15D

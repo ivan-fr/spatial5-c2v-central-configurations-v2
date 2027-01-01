@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Spatial5C2v.Spec.six_asymmetric_raw_15D_central_configurations",
+    "Spatial5C2v.Spec.six_symmetric_raw_15D_central_configurations",
+    "Spatial5C2v.Spec.virial_identity_3D",
+    "Spatial5C2v.Spec.lagrange_inertia_identity",
+    "Spatial5C2v.Spec.automatic_strict_3D_realizability",
+    "Spatial5C2v.Spec.dziobek_zero_to_raw_15D",
+    "Spatial5C2v.Spec.real_zeros_compact_Dplus",
+    "Spatial5C2v.Spec.real_zeros_compact_Dminus",
+    "Spatial5C2v.Spec.regTet_pitchfork_transverse",
+    "Spatial5C2v.Spec.sqPyr_pitchfork_transverse"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

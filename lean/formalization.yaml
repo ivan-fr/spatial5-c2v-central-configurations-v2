@@ -1,0 +1,214 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Bi-Symmetric (C2v) Spatial 5-Body Central Configurations"
+  description: >-
+    Lean 4 formalization of bi-symmetric (C2v) spatial five-body Newtonian central
+    configurations for arbitrary positive masses (m1, m1, m2, m2, m5). Proves the
+    raw 15-equation 3D Newtonian Lagrange and virial identities, automatic strict 3D
+    Euclidean realizability and Dziobek-to-Newton reconstruction for all positive
+    masses, global topological compactness of the real zero sets on both C2v domains
+    D+ and D-, exact closed-form transverse pitchfork bifurcation thresholds (m_c and
+    m_p* with its degree-6 integer minimal polynomial), and the existence of six
+    genuinely pairwise non-similar strictly 3D non-coplanar central configurations at
+    masses (20, 20, 19, 19, 1) (plus six labeled configurations at (5, 5, 5, 5, 1)).
+  authors:
+    - "Ivan Bešević"
+  license: "MIT"
+  responsible_maintainers:
+    - "Ivan Bešević"
+
+classification:
+  arxiv:
+    - "math.DS"
+    - "math.AG"
+  msc2020:
+    - "70F10"
+    - "70F15"
+    - "37G15"
+    - "68V20"
+
+sources:
+  - title: >-
+      Bi-Symmetric (C2v) Spatial 5-Body Central Configurations: Exact Dziobek Reduction,
+      Automatic Realizability, Analytical Degree Theory, Dual Pitchfork Thresholds, and
+      Certified Complete Verification
+    authors:
+      - "Ivan Bešević"
+    id: "hexagon:2611.01025"
+    type: "paper"
+    location: "https://hexagonmath.org/abs/2611.01025"
+    relationship: "formalizes"
+    note: >-
+      Companion preprint by the formalization author (also archived at
+      https://doi.org/10.5281/zenodo.25729592). The Lean 4 development formalizes
+      the raw 15D Newtonian equations and identities, exact Dziobek reduction and
+      automatic strict 3D realizability, global compactness on D+ and D-, analytical
+      boundary homotopies, algebraic elimination of all 31 finite complex collision
+      subsets, exact dual transverse pitchfork thresholds and minimal polynomial, and
+      certified existence of six non-similar 3D configurations at (20, 20, 19, 19, 1)
+      and six labeled configurations at (5, 5, 5, 5, 1).
+    author_endorsement: "participated"
+  - title: "Mathematical Problems for the Next Century"
+    authors:
+      - "Steve Smale"
+    id: "doi:10.1007/BF03025291"
+    type: "paper"
+    location: "https://doi.org/10.1007/BF03025291"
+    relationship: "background"
+    note: "Poses Smale's 6th Problem on finiteness of Newtonian N-body central configurations."
+  - title: "Finiteness of spatial central configurations in the five-body problem"
+    authors:
+      - "Marshall Hampton"
+      - "Anders Jensen"
+    id: "doi:10.1007/s10569-010-9328-9"
+    type: "paper"
+    location: "https://doi.org/10.1007/s10569-010-9328-9"
+    relationship: "background"
+    note: "Proves generic finiteness of spatial 5-body central configurations outside explicit exceptional mass hypersurfaces."
+  - title: "On the central configurations in the spatial 5-body problem with four equal masses"
+    authors:
+      - "Martha Álvarez-Ramírez"
+      - "Montserrat Corbera"
+      - "Jaume Llibre"
+    id: "doi:10.1007/s10569-015-9661-0"
+    type: "paper"
+    location: "https://doi.org/10.1007/s10569-015-9661-0"
+    relationship: "background"
+    note: >-
+      Studies the four-equal-mass spatial 5-body family and numerically reports the
+      square-pyramid bifurcation threshold at the reciprocal ratio 1/m_p*; the present
+      formalization certifies the exact closed-form value m_p*, its degree-6 minimal
+      polynomial, and strict transversality.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All 10 headline theorems in Challenge.lean (and the full supporting library in
+    Spatial5C2v) are proved unconditionally in Lean 4.36.0 with zero sorry and zero
+    native_decide. Classical R^2 Brouwer degree homotopy invariance (applied in the
+    paper to the Lean-verified straight-line boundary homotopies in
+    Spatial5C2v.DegreeHomotopy), classical Puiseux series branch theory (applied in
+    the paper to the Lean-verified elimination of all 31 finite collision subsets in
+    Spatial5C2v.CompactnessAndRays), Q-irreducibility of the degree-6 minimal
+    polynomial and homogeneous infinity-ray resultants (verified via SymPy), and
+    complete 2D interval/Krawczyk root counts across 10 benchmark mass triples
+    (verified in Rust and 220-digit Python) are outside the Lean Comparator claims
+    and are documented transparently in the README and paper.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Antigravity"
+      tool_setup: >-
+        AI-assisted Lean 4 proof engineering and tactical verification with human
+        mathematical design, problem formulation, and final review, backed by
+        Mathlib4 (Lean v4.36.0) and independent Rust/Python numerical cross-checks.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        Iterative interactive theorem decomposition, Krawczyk interval-contraction
+        witness certification in Lean 4, and raw 15-equation Newtonian bridge
+        construction verified against Mathlib4 and CI.
+  spend_usd: "not tracked"
+  notes: >-
+    The mathematical strategy, Dziobek reduction, exact pitchfork thresholds, and
+    benchmark selections were authored by Ivan Bešević with AI-assisted Lean 4 proof
+    formalization and mechanical checking via Lean 4.36.0 and lake comparator.
+
+fidelity:
+  divergences: >-
+    The 10 compared Lean theorems match the corresponding paper statements directly
+    without hidden hypotheses. As stated in status.scope, the paper's topological
+    conclusions depending on R^2 Brouwer degree homotopy invariance, Puiseux series
+    branch theory, SymPy Q-irreducibility/resultants, and Rust/Python numerical
+    enumeration of the full 10-benchmark suite remain paper-level or external-tool
+    results rather than Lean 4 Comparator targets.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Ivan Bešević"
+  notes: >-
+    Author-verified against the companion paper (hexagon:2611.01025) and mechanically
+    checked with Lean 4.36.0, lake comparator, axiom audits (confirming only
+    [propext, Quot.sound, Classical.choice]), and independent 220-digit Cartesian
+    verification. Editorial moderation comments on v1/v2 of the companion preprint
+    were incorporated prior to submission.
+
+alignment:
+  namespace: "Spatial5C2v.Spec"
+  statements:
+    - source: "Paper Section 2 & Theorem 1.1(1) (Raw 15D Newtonian Lagrange identity)"
+      lean: "Spatial5C2v.Spec.lagrange_inertia_identity"
+      module: "Solution"
+      status: "proved"
+      note: "Exact 3D Lagrange moment-of-inertia identity for arbitrary 5-body masses with nonzero total mass (proved in Spatial5C2v.NewtonBridge15D)."
+    - source: "Paper Section 2 & Theorem 1.1(1) (Raw 15D Newtonian virial identity)"
+      lean: "Spatial5C2v.Spec.virial_identity_3D"
+      module: "Solution"
+      status: "proved"
+      note: "Exact 3D virial identity lambda * I(r) = U(r) for any raw 15-equation 5-body central configuration (proved in Spatial5C2v.NewtonBridge15D)."
+    - source: "Paper Theorem 1.1(5) & Section 6 (Six genuinely non-similar 3D CCs at (20,20,19,19,1))"
+      lean: "Spatial5C2v.Spec.six_asymmetric_raw_15D_central_configurations"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        Certifies 6 raw 3D position tuples satisfying all 15 unreduced Newtonian equations,
+        strict 3D non-coplanarity, and pairwise non-similarity modulo R_{>0} x O(3) semidirect R^3
+        and all mass-preserving permutations (proved in Spatial5C2v.NewtonBridge15D / AsymmetricSixRoots).
+    - source: "Paper Section 6 (Six labeled 3D CCs at (5,5,5,5,1))"
+      lean: "Spatial5C2v.Spec.six_symmetric_raw_15D_central_configurations"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        Certifies 6 labeled strictly 3D non-coplanar raw 15-equation configurations at
+        (5, 5, 5, 5, 1) with pairwise distinct (0, 1) distances (4 unlabeled O(3) shapes;
+        proved in Spatial5C2v.NewtonBridge15D / SixRootsCertified).
+    - source: "Paper Theorem 1.1(1) & Theorem 2.2 (Automatic strict 3D Euclidean realizability)"
+      lean: "Spatial5C2v.Spec.automatic_strict_3D_realizability"
+      module: "Solution"
+      status: "proved"
+      note: "Proves a^2 < 4c^2 and b^2 < 4d^2 for every real zero of (F1, F2) in D+ union D- across all positive masses (proved in Spatial5C2v.DziobekReduction)."
+    - source: "Paper Theorem 1.1(1) & Theorem 2.1 (Dziobek zero to raw 15D Newtonian CC)"
+      lean: "Spatial5C2v.Spec.dziobek_zero_to_raw_15D"
+      module: "Solution"
+      status: "proved"
+      note: "Constructs raw 3D non-coplanar positions solving all 15 Newtonian equations from any real zero of (F1, F2) (proved in Spatial5C2v.NewtonBridge15D)."
+    - source: "Paper Theorem 1.1(2) & Theorem 3.1 (Global compactness on D+)"
+      lean: "Spatial5C2v.Spec.real_zeros_compact_Dplus"
+      module: "Solution"
+      status: "proved"
+      note: "Proves IsCompact for the real zero set of (F1, F2) in D+ for every positive mass triple (proved in Spatial5C2v.CompactnessAndRays)."
+    - source: "Paper Theorem 1.1(2) & Theorem 3.1 (Global compactness on D-)"
+      lean: "Spatial5C2v.Spec.real_zeros_compact_Dminus"
+      module: "Solution"
+      status: "proved"
+      note: "Proves IsCompact for the real zero set of (F1, F2) in D- for every positive mass triple (proved in Spatial5C2v.CompactnessAndRays)."
+    - source: "Paper Theorem 1.1(4) & Section 5 (Regular-tetrahedron transverse pitchfork at m_c)"
+      lean: "Spatial5C2v.Spec.regTet_pitchfork_transverse"
+      module: "Solution"
+      status: "proved"
+      note: "Certifies HasDerivAt of the antisymmetric Dziobek mode, strictly negative m5-transversality, and exact threshold m_c (proved in Spatial5C2v.DualPitchfork)."
+    - source: "Paper Theorem 1.1(4) & Section 5 (Square-pyramid transverse pitchfork at m_p* and degree-6 minimal polynomial)"
+      lean: "Spatial5C2v.Spec.sqPyr_pitchfork_transverse"
+      module: "Solution"
+      status: "proved"
+      note: "Certifies 1.677 < m_p* < 1.678, P(m_p*) = 0, HasDerivAt of the symmetry-breaking mode, and strictly positive m5-transversality (proved in Spatial5C2v.DualPitchfork)."
+
+acknowledgements: >-
+  Built on Lean 4.36.0 and Mathlib4. We thank the HexagonMath moderators and
+  Tejasvi Singh Tomar for helpful bibliographic remarks on earlier versions of
+  the companion preprint.

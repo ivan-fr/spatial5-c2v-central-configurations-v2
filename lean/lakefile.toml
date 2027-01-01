@@ -1,5 +1,5 @@
 name = "spatial5_c2v"
-defaultTargets = ["Spatial5C2v"]
+defaultTargets = ["Spatial5C2v", "Challenge", "Solution"]
 
 [[require]]
 name = "mathlib"
@@ -8,3 +8,11 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "Spatial5C2v"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

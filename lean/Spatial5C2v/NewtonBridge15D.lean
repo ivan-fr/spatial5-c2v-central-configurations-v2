@@ -1,10 +1,14 @@
-import Mathlib.Basic.Real.Basic
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Data.Fin.VecNotation
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic
-import Spatial5C2v.DziobekReduction
-import Spatial5C2v.SixRootsCertified
-import Spatial5C2v.AsymmetricSixRoots
+public import Spatial5C2v.DziobekReduction
+public import Spatial5C2v.SixRootsCertified
+public import Spatial5C2v.AsymmetricSixRoots
+
+public section
 
 /-!
 # Raw 15-Equation 3D Newtonian Central-Configuration Bridge
@@ -43,42 +47,42 @@ namespace Spatial5C2v
 /-! ## Section 1: Raw 3D Newtonian 5-Body Definitions -/
 
 /-- Raw Euclidean distance `‖p - q‖` in `ℝ³`. -/
-noncomputable def dist3D (p q : Fin 3 → ℝ) : ℝ :=
+@[expose] noncomputable def dist3D (p q : Fin 3 → ℝ) : ℝ :=
   Real.sqrt (∑ c : Fin 3, (p c - q c) ^ 2)
 
 /-- Total mass `M = ∑_{i : Fin 5} m_i`. -/
-def totalMass (m : Fin 5 → ℝ) : ℝ :=
+@[expose] def totalMass (m : Fin 5 → ℝ) : ℝ :=
   ∑ i : Fin 5, m i
 
 /-- Raw 3D center of mass `r_cm = (∑_i m_i r_i) / M`. -/
-noncomputable def centerOfMass3D (m : Fin 5 → ℝ) (r : Fin 5 → Fin 3 → ℝ) (c : Fin 3) : ℝ :=
+@[expose] noncomputable def centerOfMass3D (m : Fin 5 → ℝ) (r : Fin 5 → Fin 3 → ℝ) (c : Fin 3) : ℝ :=
   (∑ i : Fin 5, m i * r i c) / totalMass m
 
 /-- Raw 3D Newtonian gravitational acceleration on body `i`, component `c`:
     `F_i(r)_c = ∑_{j ≠ i} m_j (r_j - r_i)_c / ‖r_j - r_i‖³`. -/
-noncomputable def newtonAccel3D (m : Fin 5 → ℝ) (r : Fin 5 → Fin 3 → ℝ)
+@[expose] noncomputable def newtonAccel3D (m : Fin 5 → ℝ) (r : Fin 5 → Fin 3 → ℝ)
     (i : Fin 5) (c : Fin 3) : ℝ :=
   ∑ j ∈ Finset.univ.erase i, m j * (r j c - r i c) / dist3D (r j) (r i) ^ 3
 
 /-- Raw 15-component 3D Newtonian 5-body central-configuration predicate:
     collision-free (`‖r_i - r_j‖ > 0` for all `i ≠ j`) and all 15 Cartesian force-balance
     equations `F_i(r)_c + λ (r_i - r_cm)_c = 0` hold for all `i : Fin 5`, `c : Fin 3`. -/
-def IsCentralConfig3D (m : Fin 5 → ℝ) (r : Fin 5 → Fin 3 → ℝ) (lam : ℝ) : Prop :=
+@[expose] def IsCentralConfig3D (m : Fin 5 → ℝ) (r : Fin 5 → Fin 3 → ℝ) (lam : ℝ) : Prop :=
   (∀ i j : Fin 5, i ≠ j → 0 < dist3D (r i) (r j)) ∧
   (∀ (i : Fin 5) (c : Fin 3),
     newtonAccel3D m r i c + lam * (r i c - centerOfMass3D m r c) = 0)
 
 /-- Strict 3D non-coplanarity: no affine plane `n · p = d` (`n ≠ 0`) contains all 5 bodies. -/
-def IsNonCoplanar3D (r : Fin 5 → Fin 3 → ℝ) : Prop :=
+@[expose] def IsNonCoplanar3D (r : Fin 5 → Fin 3 → ℝ) : Prop :=
   ¬ ∃ (nx ny nz d : ℝ), (nx ≠ 0 ∨ ny ≠ 0 ∨ nz ≠ 0) ∧
     ∀ i : Fin 5, nx * r i 0 + ny * r i 1 + nz * r i 2 = d
 
 /-- Moment of inertia `I(r) = ∑_i m_i ‖r_i - r_cm‖²`. -/
-noncomputable def momentOfInertia3D (m : Fin 5 → ℝ) (r : Fin 5 → Fin 3 → ℝ) : ℝ :=
+@[expose] noncomputable def momentOfInertia3D (m : Fin 5 → ℝ) (r : Fin 5 → Fin 3 → ℝ) : ℝ :=
   ∑ i : Fin 5, m i * ∑ c : Fin 3, (r i c - centerOfMass3D m r c) ^ 2
 
 /-- Newtonian gravitational potential `U(r) = (1/2) ∑_i ∑_{j ≠ i} m_i m_j / ‖r_i - r_j‖`. -/
-noncomputable def potential3D (m : Fin 5 → ℝ) (r : Fin 5 → Fin 3 → ℝ) : ℝ :=
+@[expose] noncomputable def potential3D (m : Fin 5 → ℝ) (r : Fin 5 → Fin 3 → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∑ i : Fin 5, ∑ j ∈ Finset.univ.erase i, m i * m j / dist3D (r i) (r j)
 
 /-! ## Section 2: Elementary Distance, Lagrange, and Virial Identities -/
@@ -325,16 +329,16 @@ theorem virial_identity_3D (m : Fin 5 → ℝ) (r : Fin 5 → Fin 3 → ℝ) (la
 /-! ## Section 3: Exact Bridge from $C_{2v}$ Parameterization to the 15 Raw Newtonian Equations -/
 
 /-- The 5-body mass vector `(m1, m1, m2, m2, m5)` as `Fin 5 → ℝ`. -/
-def c2vMasses (m1 m2 m5 : ℝ) : Fin 5 → ℝ :=
+@[expose] def c2vMasses (m1 m2 m5 : ℝ) : Fin 5 → ℝ :=
   ![m1, m1, m2, m2, m5]
 
 /-- The raw 3D positions of a $C_{2v}$-symmetric 5-body configuration:
     `q₀ = (x, 0, z1)`, `q₁ = (-x, 0, z1)`, `q₂ = (0, y, z2)`, `q₃ = (0, -y, z2)`, `q₄ = (0, 0, 0)`. -/
-def c2vCoords (x y z1 z2 : ℝ) : Fin 5 → Fin 3 → ℝ :=
+@[expose] def c2vCoords (x y z1 z2 : ℝ) : Fin 5 → Fin 3 → ℝ :=
   ![ ![x, 0, z1], ![-x, 0, z1], ![0, y, z2], ![0, -y, z2], ![0, 0, 0] ]
 
 /-- Raw 3D position tuple `Fin 5 → Fin 3 → ℝ` associated to any `C2vCentralConfig`. -/
-def c2vPositions {m1 m2 m5 : ℝ} (cfg : C2vCentralConfig m1 m2 m5) : Fin 5 → Fin 3 → ℝ :=
+@[expose] def c2vPositions {m1 m2 m5 : ℝ} (cfg : C2vCentralConfig m1 m2 m5) : Fin 5 → Fin 3 → ℝ :=
   c2vCoords cfg.x cfg.y cfg.z1 cfg.z2
 
 lemma totalMass_c2v (m1 m2 m5 : ℝ) :

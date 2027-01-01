@@ -1,8 +1,13 @@
-import Mathlib.Basic.Real.Basic
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic
-import Spatial5C2v.DziobekReduction
+public import Spatial5C2v.DziobekReduction
+
+public section
 
 /-!
 # Exact Closed-Form Dual Pitchfork Bifurcation Thresholds ($m_c$ and $m_p^*$) & `HasDerivAt` Analysis
@@ -52,7 +57,7 @@ private lemma hasDerivAt_phi_comp_local {f : ℝ → ℝ} {f' s : ℝ}
 
 /-! ## Part 1: Exact Regular Tetrahedron + Center Pitchfork Threshold `m_c` -/
 
-noncomputable def m_c : ℝ := 81 / (512 - 84 * Real.sqrt 6)
+@[expose] noncomputable def m_c : ℝ := 81 / (512 - 84 * Real.sqrt 6)
 
 lemma sqrt6_bounds : (2.44948 : ℝ) < Real.sqrt 6 ∧ Real.sqrt 6 < (2.44949 : ℝ) := by
   constructor
@@ -73,27 +78,27 @@ theorem m_c_bounds : (0.2644 : ℝ) < m_c ∧ m_c < (0.2646 : ℝ) := by
   constructor <;> linarith
 
 /-- Constant `R = 16√6 / 9` governing the regular-tetrahedron-plus-center branch. -/
-noncomputable def regTetR : ℝ := 16 * Real.sqrt 6 / 9
+@[expose] noncomputable def regTetR : ℝ := 16 * Real.sqrt 6 / 9
 
 /-- Squared Dziobek coordinate `u(m5)^2 = (R - 1) / (R + 4 / m5)` along the regular
     tetrahedron + center branch for `(1, 1, 1, 1, m5)`. -/
-noncomputable def regTetU2 (m5 : ℝ) : ℝ :=
+@[expose] noncomputable def regTetU2 (m5 : ℝ) : ℝ :=
   (regTetR - 1) / (regTetR + 4 / m5)
 
 /-- Normalized antisymmetric pitchfork eigenvalue `λ_tet(m5)` of the regular tetrahedron + center. -/
-noncomputable def regTetEig (m5 : ℝ) : ℝ :=
+@[expose] noncomputable def regTetEig (m5 : ℝ) : ℝ :=
   let u2 := regTetU2 m5
   let tc := 1 + 4 * u2 / m5
   1 - 4 * u2 / (m5 * tc) - 4 * u2 / (3 * (1 - u2))
 
 /-- Antisymmetric perturbation mode `ε ↦ F1(1,1,m5, u+ε, u-ε) - F2(1,1,m5, u+ε, u-ε)`
     along the regular tetrahedron + center branch. -/
-noncomputable def regTetAntisymMode (m5 ε : ℝ) : ℝ :=
+@[expose] noncomputable def regTetAntisymMode (m5 ε : ℝ) : ℝ :=
   let u := Real.sqrt (regTetU2 m5)
   F1 1 1 m5 (u + ε) (u - ε) - F2 1 1 m5 (u + ε) (u - ε)
 
 /-- Exact unnormalized antisymmetric eigenvalue `g'_tet(m5, 0) = 2 φ(1 - u^2) λ_tet(m5)`. -/
-noncomputable def regTetUnnormEig (m5 : ℝ) : ℝ :=
+@[expose] noncomputable def regTetUnnormEig (m5 : ℝ) : ℝ :=
   2 * phi (1 - regTetU2 m5) * regTetEig m5
 
 /-- Closed-form rational simplification of `regTetEig m5` for all `m5 > 0`. -/
@@ -392,7 +397,7 @@ theorem regTet_pitchfork_transverse :
 
 /-! ## Part 2: Exact Square-Pyramid Pitchfork Threshold `m_p*` & Degree-6 Minimal Polynomial -/
 
-noncomputable def u_sq_sq : ℝ := (9 - 4 * Real.sqrt 2) / 7
+@[expose] noncomputable def u_sq_sq : ℝ := (9 - 4 * Real.sqrt 2) / 7
 
 lemma sqrt2_bounds : (1.414213 : ℝ) < Real.sqrt 2 ∧ Real.sqrt 2 < (1.414214 : ℝ) := by
   constructor
@@ -472,7 +477,7 @@ theorem square_pyramid_pitchfork_exact {e2 : ℝ} (he2_pos : 0 < e2)
     · intro h; nlinarith
 
 /-- Exact degree-6 integer polynomial satisfied by `m_p*`. -/
-def squarePyramidMinPoly (m : ℝ) : ℝ :=
+@[expose] def squarePyramidMinPoly (m : ℝ) : ℝ :=
   27854687 * m ^ 6 - 303125760 * m ^ 5 + 1280885760 * m ^ 4 -
   2621960192 * m ^ 3 + 2640052224 * m ^ 2 - 1189085184 * m + 205520896
 
@@ -536,18 +541,18 @@ theorem square_pyramid_minpoly_root {e2 : ℝ} (he2_pos : 0 < e2)
 /-! ## Part 2B: Square Pyramid — Genuine `HasDerivAt` Antisymmetric Mode & Transversality -/
 
 /-- Exact square-pyramid edge length squared `e_*^2 = φ(1 + u_*^2)`. -/
-noncomputable def e_sq_sq : ℝ := phi (1 + u_sq_sq)
+@[expose] noncomputable def e_sq_sq : ℝ := phi (1 + u_sq_sq)
 
 /-- Exact closed-form square-pyramid pitchfork critical mass `m_p*`. -/
-noncomputable def m_p_star : ℝ := 4 * u_sq_sq / (3 - (Real.sqrt 2 + 1) * e_sq_sq)
+@[expose] noncomputable def m_p_star : ℝ := 4 * u_sq_sq / (3 - (Real.sqrt 2 + 1) * e_sq_sq)
 
 /-- Square-pyramid pitchfork eigenvalue function `λ_pyr(m5)`. -/
-noncomputable def sqPyrEig (m5 : ℝ) : ℝ :=
+@[expose] noncomputable def sqPyrEig (m5 : ℝ) : ℝ :=
   16 - 8 * e_sq_sq - (8 / 3) * (u_sq_sq / (1 - u_sq_sq)) * (2 * e_sq_sq) - 64 * u_sq_sq / (3 * m5)
 
 /-- Symmetry-breaking perturbation mode `ε ↦ F1(1,1,m5, u_*+ε, -u_*+ε) + F2(1,1,m5, u_*+ε, -u_*+ε)`
     along the square-pyramid branch in `D⁻`. -/
-noncomputable def sqPyrAntisymMode (m5 ε : ℝ) : ℝ :=
+@[expose] noncomputable def sqPyrAntisymMode (m5 ε : ℝ) : ℝ :=
   let u := Real.sqrt u_sq_sq
   F1 1 1 m5 (u + ε) (-u + ε) + F2 1 1 m5 (u + ε) (-u + ε)
 

@@ -25,8 +25,9 @@ Machine-checked **Lean `v4.36.0` (`Mathlib4`)** formalization, **certified compl
 ## Reproduce All Verifications
 
 ```bash
-# 1. Lean 4.36.0 formal proofs (all 7 modules) + axiom audit
-cd lean && lake exe cache get && lake build Spatial5C2v
+# 1. Lean 4.36.0 formal proofs (all 7 modules + Challenge/Solution) & Palomar Comparator check
+cd lean && lake exe cache get && lake build Spatial5C2v Challenge Solution
+lake comparator --config comparator.json   # (add --inadvisably-no-sandbox on macOS without bwrap)
 
 # 2. Rust certified complete 2D interval/Krawczyk + pandsysroots v0.34.0 cross-check
 cargo run --release
